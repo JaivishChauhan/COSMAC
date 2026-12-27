@@ -50,6 +50,7 @@ describe("SEO route metadata", () => {
       if (meta.path === "/") continue;
       expect(lines).toContain(`${meta.path} ${meta.path}/index.html 200`);
     }
+    expect(lines).toContain("/google90c9310aa55e83e2.html /google90c9310aa55e83e2 200");
     expect(lines).toContain("/spec /how-it-works 301");
     expect(lines).toContain("/faq /knowledge 301");
     expect(lines).toContain("/trademarks /trademark 301");
