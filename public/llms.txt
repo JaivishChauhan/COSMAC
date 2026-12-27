@@ -8,21 +8,21 @@
 - Reference implementation: `1.0.0`
 - Code licence: Apache-2.0 (`LICENSE`)
 - Documentation & specification licence: CC BY 4.0 (`LICENSE-docs`)
-- Canonical site: `https://cosmac.pages.dev`
+- Canonical site: `https://cosmac.codes`
 - Trademark policy: `TRADEMARK.md` (COSMAC™ is a trademark of Jaivish Chauhan)
 
 - Display font: Space Grotesk under SIL OFL 1.1 (`public/fonts/OFL.txt`)
 
 ## Pages
 
-- [Showcase, Studio & Decoder](https://cosmac.pages.dev/): Interactive symbol studio (`#customise`) and local image/camera decoder (`#decoder`).
-- [How it works](https://cosmac.pages.dev/how-it-works): Interactive guide covering dot patterns, shaped outlines, colour depths, capacity estimates, practical profiles, limits, licensing, and technical details.
-- [Knowledge Centre](https://cosmac.pages.dev/knowledge): Role-based answers across 8 audiences (Everyday Users, Creative & Marketing, Print & Manufacturing, Business & Industry, Developers & Contributors, Hardware & Integration, Research & Education, Standards & Assurance) with universal search.
-- [About](https://cosmac.pages.dev/about): Project goals, architecture, licensing, and creator.
-- [Changelog](https://cosmac.pages.dev/changelog): Public release notes and highlights for the studio, decoder, renderer, and specification.
-- [Privacy Policy](https://cosmac.pages.dev/privacy): Local-only browser processing, no uploads, no tracking cookies, no camera recording.
-- [Terms & Brand Notice](https://cosmac.pages.dev/terms): Open-source licensing (Apache-2.0 / CC BY 4.0), trademark rules, and contribution guidelines.
-- [Trademark Policy](https://cosmac.pages.dev/trademark): Permitted and prohibited uses of the COSMAC™ mark.
+- [Showcase, Studio & Decoder](https://cosmac.codes/): Interactive symbol studio (`#customise`) and local image/camera decoder (`#decoder`).
+- [How it works](https://cosmac.codes/how-it-works): Interactive guide covering dot patterns, shaped outlines, colour depths, capacity estimates, practical profiles, limits, licensing, and technical details.
+- [Knowledge Centre](https://cosmac.codes/knowledge): Role-based answers across 8 audiences (Everyday Users, Creative & Marketing, Print & Manufacturing, Business & Industry, Developers & Contributors, Hardware & Integration, Research & Education, Standards & Assurance) with universal search.
+- [About](https://cosmac.codes/about): Project goals, architecture, licensing, and creator.
+- [Changelog](https://cosmac.codes/changelog): Public release notes and highlights for the studio, decoder, renderer, and specification.
+- [Privacy Policy](https://cosmac.codes/privacy): Local-only browser processing, no uploads, no tracking cookies, no camera recording.
+- [Terms & Brand Notice](https://cosmac.codes/terms): Open-source licensing (Apache-2.0 / CC BY 4.0), trademark rules, and contribution guidelines.
+- [Trademark Policy](https://cosmac.codes/trademark): Permitted and prohibited uses of the COSMAC™ mark.
 
 ## Key Capabilities
 
@@ -76,13 +76,13 @@ decodeSquareBarcode(rgba, width, height): SquareDecodeResult | null
 
 ## Optional
 
-- [Full AI context](https://cosmac.pages.dev/llms-full.txt): Comprehensive format guide with all Knowledge Centre questions and answers.
+- [Full AI context](https://cosmac.codes/llms-full.txt): Comprehensive format guide with all Knowledge Centre questions and answers.
 - [Source & Repo README](https://github.com/JaivishChauhan/COSMAC): Build, test (`vitest run`), and typecheck (`tsc --noEmit`).
-- [Robots policy](https://cosmac.pages.dev/robots.txt)
-- [Sitemap](https://cosmac.pages.dev/sitemap.xml)
+- [Robots policy](https://cosmac.codes/robots.txt)
+- [Sitemap](https://cosmac.codes/sitemap.xml)
 
 ## Contact
 
-- Website: https://cosmac.pages.dev
+- Website: https://cosmac.codes
 - Source, issues & contributions: https://github.com/JaivishChauhan/COSMAC
 - Author: Jaivish Chauhan (https://github.com/JaivishChauhan)

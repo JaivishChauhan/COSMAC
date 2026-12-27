@@ -4,12 +4,12 @@ import SpotlightCard from "@/components/SpotlightCard";
 const STATUS_STATS = [
   { label: "Owner", value: "Jaivish Chauhan" },
   { label: "Code license", value: "Apache-2.0" },
-  { label: "Canonical", value: "cosmac.pages.dev" },
+  { label: "Canonical", value: "cosmac.codes" },
 ] as const;
 
 const PERMITTED = [
   "Truthful references such as \"compatible with COSMAC\" or \"implements the COSMAC specification\".",
-  "Spec-compliant encoders, decoders, and scanners that interoperate with cosmac.pages.dev.",
+  "Spec-compliant encoders, decoders, and scanners that interoperate with cosmac.codes.",
   "Editorial, educational, academic, benchmark, and review content.",
   "Unmodified redistribution of official releases under Apache-2.0.",
   "Descriptive package suffixes or scopes (e.g. yourname-cosmac-adapter, @yourorg/cosmac-rust).",
@@ -114,7 +114,7 @@ export function Trademark() {
             </div>
             <h2>Required attribution</h2>
             <p>
-              COSMAC™ is a trademark of Jaivish Chauhan (cosmac.pages.dev). Third-party projects
+              COSMAC™ is a trademark of Jaivish Chauhan (cosmac.codes). Third-party projects
               referencing COSMAC must clarify that they are independent and not affiliated with or
               endorsed by COSMAC.
             </p>
@@ -126,7 +126,7 @@ export function Trademark() {
             <Globe2 size={15} strokeWidth={1.9} aria-hidden="true" />
             <div>
               <span>Primary canonical site</span>
-              <strong>cosmac.pages.dev</strong>
+              <strong>cosmac.codes</strong>
             </div>
           </div>
           <div className="legal-meta-item">

@@ -43,7 +43,7 @@ const SECTIONS = [
     icon: ShieldCheck,
     index: "06",
     title: "Policy updates",
-    body: "If this policy changes, updates will be published directly at https://cosmac.pages.dev/privacy with no hidden tracking introduced silently.",
+    body: "If this policy changes, updates will be published directly at https://cosmac.codes/privacy with no hidden tracking introduced silently.",
   },
 ] as const;
 

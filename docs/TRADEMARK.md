@@ -6,4 +6,4 @@ Quick summary:
 - **Code license:** Apache-2.0 (`../LICENSE`).
 - **Specification & docs license:** CC BY 4.0 (`../LICENSE-docs`).
 - **Trademark:** Neither license grants rights to use the `COSMAC™` name, wordmark, or official logos. Read **[../TRADEMARK.md](../TRADEMARK.md)** for permitted and prohibited uses.
-- **Canonical domain:** `https://cosmac.pages.dev`
+- **Canonical domain:** `https://cosmac.codes`

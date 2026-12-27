@@ -17,4 +17,4 @@ User-agent: Bytespider
 User-agent: cohere-ai
 Allow: /
 
-Sitemap: https://cosmac.pages.dev/sitemap.xml
+Sitemap: https://cosmac.codes/sitemap.xml

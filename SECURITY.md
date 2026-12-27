@@ -7,7 +7,7 @@ COSMAC™ is a fully client-side web application and codec library. All encoding
 If you find a security issue (for example, unsafe payload rendering, XSS, or dependency vulnerability):
 
 1. **Do not** open a public issue with exploit details for active risks.
-2. Report it privately using GitHub Security Advisories (if enabled on the repository) or contact the maintainer through `https://cosmac.pages.dev`.
+2. Report it privately using GitHub Security Advisories (if enabled on the repository) or contact the maintainer through `https://cosmac.codes`.
 3. Include:
    - Affected file/component and version/commit
    - Minimal reproduction steps

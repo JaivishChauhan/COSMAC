@@ -1,6 +1,6 @@
 import type { Route } from "../utils/router";
 
-export const SITE_URL = "https://cosmac.pages.dev";
+export const SITE_URL = "https://cosmac.codes";
 export const SITE_NAME = "COSMAC";
 export const SITE_AUTHOR = "Jaivish Chauhan";
 export const AUTHOR_GITHUB = "https://github.com/JaivishChauhan";

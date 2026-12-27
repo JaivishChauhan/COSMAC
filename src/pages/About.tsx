@@ -88,7 +88,7 @@ export function About() {
             <Globe2 size={15} strokeWidth={1.9} aria-hidden="true" />
             <div>
               <span>Canonical site</span>
-              <strong>cosmac.pages.dev</strong>
+              <strong>cosmac.codes</strong>
             </div>
           </div>
           <div className="legal-meta-item">

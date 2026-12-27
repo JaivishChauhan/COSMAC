@@ -69,7 +69,7 @@ describe("SEO route metadata", () => {
     ]) {
       expect(robots).toContain(`User-agent: ${bot}`);
     }
-    expect(robots).toContain("Sitemap: https://cosmac.pages.dev/sitemap.xml");
+    expect(robots).toContain("Sitemap: https://cosmac.codes/sitemap.xml");
     const headers = read("public/_headers");
     expect(headers).toContain("Strict-Transport-Security: max-age=31536000");
     expect(headers).toContain("/llms-full.txt");
@@ -134,7 +134,7 @@ describe("SEO route metadata", () => {
 
   it("ships a no-JS fallback block in index.html", () => {
     const html = read("index.html");
-    expect(html).toContain('<link rel="canonical" href="https://cosmac.pages.dev/" />');
+    expect(html).toContain('<link rel="canonical" href="https://cosmac.codes/" />');
     expect(html).toContain('<noscript id="seo-fallback">');
   });
 });

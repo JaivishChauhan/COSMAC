@@ -18,7 +18,7 @@ const TERMS = [
     icon: Tag,
     index: "02",
     title: "Trademark & naming",
-    body: "COSMAC™ is a trademark of Jaivish Chauhan (cosmac.pages.dev). Open-source licenses do not grant rights to the COSMAC name, wordmark, or official logos. See TRADEMARK.md for the full policy.",
+    body: "COSMAC™ is a trademark of Jaivish Chauhan (cosmac.codes). Open-source licenses do not grant rights to the COSMAC name, wordmark, or official logos. See TRADEMARK.md for the full policy.",
   },
   {
     icon: ShieldAlert,
@@ -42,7 +42,7 @@ const TERMS = [
     icon: BookOpen,
     index: "06",
     title: "Canonical reference",
-    body: "Treat cosmac.pages.dev and the repository docs as the single source of truth for the specification, licensing terms, and future trademark updates.",
+    body: "Treat cosmac.codes and the repository docs as the single source of truth for the specification, licensing terms, and future trademark updates.",
   },
 ] as const;
 

@@ -10,17 +10,17 @@
 </p>
 
 <p align="center">
-  <a href="https://cosmac.pages.dev/"><img alt="Live site" src="https://img.shields.io/badge/live-cosmac.pages.dev-FF5A36?style=flat-square" /></a>
+  <a href="https://cosmac.codes/"><img alt="Live site" src="https://img.shields.io/badge/live-cosmac.codes-FF5A36?style=flat-square" /></a>
   <img alt="Version" src="https://img.shields.io/badge/version-1.0.0-111111?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/license-Apache--2.0%20%2F%20CC--BY--4.0-2F6FED?style=flat-square" />
   <img alt="Stack" src="https://img.shields.io/badge/React%2019%20%C2%B7%20Vite%208%20%C2%B7%20TypeScript%207-61DAFB?style=flat-square" />
 </p>
 
 <p align="center">
-  <a href="https://cosmac.pages.dev/"><strong>Open the live studio →</strong></a>
+  <a href="https://cosmac.codes/"><strong>Open the live studio →</strong></a>
 </p>
 
-[![COSMAC showcase](docs/images/home.png)](https://cosmac.pages.dev/)
+[![COSMAC showcase](docs/images/home.png)](https://cosmac.codes/)
 
 ## A colour code that takes your shape
 
@@ -38,11 +38,11 @@ pick your palette, pattern and density.
 
 ## Studio
 
-[![COSMAC Studio](docs/images/studio.png)](https://cosmac.pages.dev/#customise)
+[![COSMAC Studio](docs/images/studio.png)](https://cosmac.codes/#customise)
 
 ## Links
 
-[Live site](https://cosmac.pages.dev/) · [How it works](https://cosmac.pages.dev/how-it-works) · [Knowledge](https://cosmac.pages.dev/knowledge) · [Format & API reference](docs/format.md) · [Implementation guide](docs/IMPLEMENTATION.md)
+[Live site](https://cosmac.codes/) · [How it works](https://cosmac.codes/how-it-works) · [Knowledge](https://cosmac.codes/knowledge) · [Format & API reference](docs/format.md) · [Implementation guide](docs/IMPLEMENTATION.md)
 
 ## License
 
