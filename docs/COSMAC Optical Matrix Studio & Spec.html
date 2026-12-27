@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<!--
+================================================================================
+AGENT DESIGN GUIDE & ARCHITECTURAL REDESIGN DIRECTIVE (READ BEFORE GENERATING)
+================================================================================
+PURPOSE OF THIS REFERENCE ARTIFACT:
+This file demonstrates the "Swiss Museum Exhibition / Teenage Engineering Tactile
+Hardware" aesthetic and deterministic optical matrix logic for COSMAC.
+
+MANDATORY DIRECTIVES FOR AI CODING AGENTS & DESIGNERS:
+1. EXTRACT TOKENS & LOGIC ONLY — DO NOT CLONE STRUCTURE:
+   - DO extract: Color palette tokens (#E8E8E6 anodized chassis, #F4F4F2 beveled
+     keycaps, #141517 recessed OLED viewport, #FF4D00 / #0055FF / #00C853 /
+     #FFB300 LED signal accents), typography pairing (Space Grotesk + Inter +
+     JetBrains Mono), tactile keycap physics (3px bottom bevel depression),
+     curatorial Swiss placards, and deterministic matrix/X-Ray algorithms.
+   - DO NOT copy: The DOM hierarchy, section order, 12-column hero split,
+     4-card benchmark grid, or exact copywriting from this file.
+2. ARCHITECT FROM FIRST PRINCIPLES & PRODUCT LOGIC:
+   - Re-architect the layout, user journey, information hierarchy, and
+     component composition specifically around the target application's real
+     functional requirements and data flows.
+   - Every hardware switch, OLED readout, and placard must earn its place by
+     mapping directly to domain logic—never as decorative boilerplate.
+================================================================================
+-->
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COSMAC // MODEL-04 — Swiss Museum Exhibition & Tactile Optical Studio</title>
+  <!-- Machine-Readable Agent Design System & Anti-Cloning Specification -->
+  <script type="text/markdown" id="agent-design-guide">
+# AGENT DESIGN BRIEF // REDESIGN & ARCHITECTURE DIRECTIVE
+
+## 1. Core Mandate: Logic-First Redesign (Anti-Template Rule)
+When using this artifact as a reference to build a new interface or product page:
+- **NEVER copy the HTML skeleton, section sequence, grid ratios, or static text verbatim.**
+- **ALWAYS derive the layout from the target domain's functional logic**, user workflow, and state transitions.
+- Treat this file strictly as a **Design Token & Interaction Physics Reference**, not a boilerplate wireframe.
+
+## 2. Extractable Design System Tokens
+- **Surface Hierarchy:**
+  - Primary Chassis (`--bg-chassis`): `#E8E8E6` (Matte anodized aluminum with subtle 16px micro-dot grid)
+  - Sub-Panel Bay (`--bg-panel`): `#DFDFDC` with `1px solid #BDBDBA` recessed seams
+  - Tactile Switch Keycap (`--bg-key`): `#F4F4F2` (`1px solid #C6C6C3`, `3px` bottom bevel `#B5B5B2`, depresses `translateY(2px)` on `:active`)
+  - Curatorial Exhibition Placard (`--bg-placard`): `#FFFFFF` (`1px solid #CCCCCC`)
+  - Recessed OLED / LCD Viewport (`--bg-oled`): `#141517` with inner shadow depth
+- **Signal LED Accents (Functional State Indicators Only):**
+  - Primary Action / Active Core: `#FF4D00` (Signal Orange)
+  - Secondary Channel / Vector Logic: `#0055FF` (Cobalt Blue)
+  - Online / Calibration Lock / Pass: `#00C853` (Acid Mint)
+  - Warning / Density / Parity: `#FFB300` (Cadmium Amber)
+- **Typography Roles:**
+  - Display Headings: `Space Grotesk` (Tight tracking `-0.02em`, bold)
+  - Body / Curatorial Notes: `Inter` (High legibility, neutral `#3F4043`)
+  - Telemetry / Switches / Registers: `JetBrains Mono` (Uppercase `10px–12px`, `0.06em` tracking)
+
+## 3. Reusable Domain & Interaction Logic
+- **Deterministic Seeded Rendering:** Derive visual matrix states purely from hashed input parameters (`FNV-1a` + `Mulberry32` PRNG) so UI state is 100% reproducible without backend round-trips.
+- **Layer Isolation / X-Ray Diagnostics:** Allow users to inspect complex multi-layered data structures by isolating structural layers while dimming orthogonal layers (`opacity: 0.12`).
+- **Role-Adaptive Documentation:** Segment technical specs by consumer mental model (Builder/SDK, Designer/Constraints, Spec Nerd/Math) rather than dumping monolithic docs.
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            te: {
+              chassis: '#E8E8E6',
+              panel: '#DFDFDC',
+              key: '#F4F4F2',
+              keyHover: '#FFFFFF',
+              bevel: '#B5B5B2',
+              border: '#CCCCCC',
+              oled: '#141517',
+              ink: '#161618',
+              muted: '#5C5D60',
+              orange: '#FF4D00',
+              cobalt: '#0055FF',
+              mint: '#00C853',
+              amber: '#FFB300',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Matte Anodised Chassis Surface */
+    body {
+      background-color: #E8E8E6;
+      color: #161618;
+      background-image:
+        radial-gradient(rgba(22, 22, 24, 0.055) 1px, transparent 0);
+      background-size: 16px 16px;
+      overflow-x: hidden;
+    }
+
+    /* Tactile Physical Keycap (Teenage Engineering OP-1 / Kunsthalle Industrial Switch) */
+    .te-keycap {
+      background-color: #F4F4F2;
+      border: 1px solid #C6C6C3;
+      border-bottom-width: 3px;
+      border-bottom-color: #B5B5B2;
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+        0 1px 2px rgba(22, 22, 24, 0.08);
+      transition: transform 0.07s ease, border-bottom-width 0.07s ease, background-color 0.12s ease, box-shadow 0.07s ease;
+      user-select: none;
+    }
+
+    .te-keycap:hover {
+      background-color: #FFFFFF;
+    }
+
+    .te-keycap:active {
+      transform: translateY(2px);
+      border-bottom-width: 1px;
+      box-shadow: inset 0 1px 2px rgba(22, 22, 24, 0.14);
+    }
+
+    .te-keycap.is-active {
+      background-color: #FFFFFF;
+      border-color: #9A9A96;
+      border-bottom-width: 2px;
+      border-bottom-color: #7D7D79;
+      box-shadow:
+        inset 0 1px 0 0 #FFFFFF,
+        inset 0 0 0 1px rgba(22, 22, 24, 0.08),
+        0 1px 2px rgba(22, 22, 24, 0.06);
+    }
+
+    /* Signal Orange Primary Hardware Key */
+    .te-keycap-orange {
+      background-color: #FF4D00;
+      color: #FFFFFF;
+      border: 1px solid #D94100;
+      border-bottom-width: 3px;
+      border-bottom-color: #A83200;
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.35),
+        0 2px 4px rgba(255, 77, 0, 0.22);
+      transition: transform 0.07s ease, border-bottom-width 0.07s ease, background-color 0.12s ease;
+    }
+
+    .te-keycap-orange:hover {
+      background-color: #FF5B14;
+    }
+
+    .te-keycap-orange:active {
+      transform: translateY(2px);
+      border-bottom-width: 1px;
+    }
+
+    /* Recessed OLED Optical Viewport */
+    .te-oled {
+      background-color: #141517;
+      border: 1px solid #0B0C0D;
+      box-shadow:
+        inset 0 2px 10px rgba(0, 0, 0, 0.75),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+        0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    /* Recessed Terminal Slot Input */
+    .te-recessed-slot {
+      background-color: #DCDCD9;
+      border: 1px solid #BDBDBA;
+      box-shadow:
+        inset 0 2px 4px rgba(22, 22, 24, 0.12),
+        0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .te-recessed-slot:focus {
+      background-color: #FFFFFF;
+      border-color: #161618;
+      outline: none;
+    }
+
+    /* Swiss Exhibition Placard Card */
+    .swiss-placard {
+      background-color: #FFFFFF;
+      border: 1px solid #CCCCCC;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Hardware Speaker / Ventilation Grille Pattern */
+    .te-speaker-grille {
+      background-image: radial-gradient(#9B9B97 1.35px, transparent 1.35px);
+      background-size: 6px 6px;
+    }
+
+    /* Hardware LED Glows */
+    .led-off { background-color: #C4C4C0; box-shadow: inset 0 1px 1px rgba(0,0,0,0.2); }
+    .led-orange { background-color: #FF4D00; box-shadow: 0 0 6px rgba(255, 77, 0, 0.75); }
+    .led-cobalt { background-color: #0055FF; box-shadow: 0 0 6px rgba(0, 85, 255, 0.75); }
+    .led-mint   { background-color: #00C853; box-shadow: 0 0 6px rgba(0, 200, 83, 0.75); }
+    .led-amber  { background-color: #FFB300; box-shadow: 0 0 6px rgba(255, 179, 0, 0.75); }
+
+    .cosmac-module {
+      transition: fill 0.18s ease, opacity 0.18s ease;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #E8E8E6; }
+    ::-webkit-scrollbar-thumb { background: #B5B5B2; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #8E8E8B; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-[#FF4D00] selection:text-white">
+
+  <!-- HARDWARE STATUS TOAST (Zero alert() usage) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-150">
+    <div class="bg-[#141517] text-white border border-[#2E3035] rounded px-4 py-2.5 shadow-lg flex items-center gap-3">
+      <span class="w-2 h-2 rounded-full led-mint"></span>
+      <span id="toast-msg" class="font-mono text-xs font-semibold tracking-wider uppercase">SYS // VECTOR PLATE EXPORTED</span>
+    </div>
+  </div>
+
+  <!-- 1. TOP ANODIZED HARDWARE BAR -->
+  <header class="sticky top-0 z-40 bg-[#E8E8E6]/95 backdrop-blur-md border-b border-[#CCCCCC]">
+    <!-- Top Silkscreen Serial Strip -->
+    <div class="border-b border-[#D5D5D2] bg-[#DFDFDC] px-4 sm:px-6 lg:px-8 py-1">
+      <div class="max-w-7xl mx-auto flex items-center justify-between font-mono text-[10px] font-semibold tracking-widest text-[#5C5D60] uppercase">
+        <div class="flex items-center gap-3">
+          <span class="text-[#161618]">KUNSTHALLE ZÜRICH // ARCHIVE ROOM 04</span>
+          <span class="hidden sm:inline text-[#A2A29E]">|</span>
+          <span class="hidden sm:inline">CH-8005 OPTICAL SYNTHESIS UNIT</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="hidden md:inline">UNIT SERIAL: SN-0492-CMX</span>
+          <span class="inline-flex items-center gap-1.5 text-[#161618]">
+            <span class="w-1.5 h-1.5 rounded-full led-mint"></span>
+            ONLINE
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Anodized Control Strip -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand + Geometric Hardware Emblem -->
+      <a href="#" class="flex items-center gap-3.5 group">
+        <div class="w-10 h-10 rounded bg-[#141517] border border-[#2C2E33] p-1.5 flex items-center justify-center shadow-sm">
+          <svg viewBox="0 0 32 32" class="w-full h-full">
+            <circle cx="9" cy="9" r="5.5" fill="#FF4D00"/>
+            <rect x="17" y="3.5" width="11" height="11" rx="2.5" fill="#0055FF"/>
+            <polygon points="9,17 15,28.5 3,28.5" fill="#00C853"/>
+            <path d="M17,17 H28 A11,11 0 0 1 17,28 Z" fill="#FFB300"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="font-display font-bold text-lg tracking-tight text-[#161618] leading-none">
+              COSMAC <span class="text-[#5C5D60] font-mono font-normal text-sm">// MODEL-04</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-white border border-[#CCCCCC] font-mono text-[10px] font-bold tracking-wider text-[#161618]">
+              <span class="w-1.5 h-1.5 rounded-full led-orange"></span>
+              SPEC REV 0.4
+            </span>
+          </div>
+          <span class="font-mono text-[10px] tracking-widest text-[#5C5D60] uppercase block mt-1">
+            CONFIGURABLE SHAPE MULTI-COLOR ARRAY CODE
+          </span>
+        </div>
+      </a>
+
+      <!-- Quick Tactile Jump Buttons -->
+      <nav class="hidden md:flex items-center gap-2 font-mono text-[11px] font-semibold uppercase">
+        <a href="#console" class="te-keycap px-3 py-1.5 rounded text-[#161618] flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full led-orange"></span>
+          01. CONSOLE
+        </a>
+        <a href="#placards" class="te-keycap px-3 py-1.5 rounded text-[#161618] flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full led-cobalt"></span>
+          02. PLACARDS
+        </a>
+        <a href="#xray" class="te-keycap px-3 py-1.5 rounded text-[#161618] flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full led-mint"></span>
+          03. X-RAY
+        </a>
+        <a href="#docs" class="te-keycap px-3 py-1.5 rounded text-[#161618] flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full led-amber"></span>
+          04. SPEC RACK
+        </a>
+        <button id="toggle-brief-btn" type="button" aria-expanded="false" aria-controls="agent-brief-drawer"
+          class="te-keycap px-3 py-1.5 rounded text-[#161618] flex items-center gap-1.5 cursor-pointer border-[#9E9E9A]">
+          <span id="brief-led" class="w-1.5 h-1.5 rounded-full led-off"></span>
+          AGENT BRIEF
+        </button>
+      </nav>
+    </div>
+
+    <!-- Expandable Agent Design Guide & Architectural Redesign Drawer -->
+    <div id="agent-brief-drawer" class="hidden border-t border-[#BDBDBA] bg-[#DFDFDC]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div class="swiss-placard rounded-md p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 mb-4 border-b border-[#E5E5E3]">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full led-orange"></span>
+              <span class="font-mono text-xs font-bold tracking-wider uppercase text-[#161618]">
+                AGENT DESIGN BRIEF // REDESIGN &amp; LOGIC DIRECTIVE
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="copy-agent-guide-btn" type="button"
+                class="te-keycap-orange px-3 py-1.5 rounded font-mono text-[11px] font-bold uppercase tracking-wider cursor-pointer">
+                COPY AGENT PROMPT ⧉
+              </button>
+              <button id="close-brief-btn" type="button"
+                class="te-keycap px-2.5 py-1.5 rounded font-mono text-[11px] font-bold uppercase text-[#161618] cursor-pointer">
+                CLOSE ✕
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+            <!-- Rule 1: Anti-Cloning Structural Mandate -->
+            <div class="bg-[#F4F4F2] border border-[#D8D8D5] rounded p-4 space-y-2">
+              <span class="font-mono text-[10px] font-bold uppercase text-[#FF4D00] block">01 // ANTI-CLONING MANDATE</span>
+              <h3 class="font-display font-bold text-sm text-[#161618]">Do Not Copy Page Structure</h3>
+              <p class="text-[#4A4B4E] leading-relaxed">
+                AI agents &amp; designers referencing this file <strong>must not replicate</strong> its DOM tree, 12-column hero split, section order, or static copy. Re-architect layout, navigation, and component hierarchy from scratch around your target product's functional logic.
+              </p>
+            </div>
+
+            <!-- Rule 2: Extractable Visual & Tactile Tokens -->
+            <div class="bg-[#F4F4F2] border border-[#D8D8D5] rounded p-4 space-y-2">
+              <span class="font-mono text-[10px] font-bold uppercase text-[#0055FF] block">02 // EXTRACT DESIGN TOKENS</span>
+              <h3 class="font-display font-bold text-sm text-[#161618]">Tactile Hardware Physics</h3>
+              <p class="text-[#4A4B4E] leading-relaxed">
+                Extract only the surface system (<code class="font-mono text-[#161618]">#E8E8E6</code> chassis, <code class="font-mono text-[#161618]">#F4F4F2</code> 3px-beveled switches, <code class="font-mono text-[#161618]">#141517</code> recessed OLED viewports), functional LED accents, and <code class="font-mono text-[#161618]">Space Grotesk + JetBrains Mono</code> pairing.
+              </p>
+            </div>
+
+            <!-- Rule 3: Domain & State Logic Reuse -->
+            <div class="bg-[#F4F4F2] border border-[#D8D8D5] rounded p-4 space-y-2">
+              <span class="font-mono text-[10px] font-bold uppercase text-[#00C853] block">03 // LOGIC-DRIVEN UI</span>
+              <h3 class="font-display font-bold text-sm text-[#161618]">Deterministic State Mapping</h3>
+              <p class="text-[#4A4B4E] leading-relaxed">
+                Ensure every switch, readout, and placard maps directly to real application state (e.g., deterministic FNV-1a/PRNG synthesis, layer-isolation X-Ray filters, and role-segmented technical docs).
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. HERO SECTION: SWISS EXHIBITION PLACARD + TACTILE OPTICAL CONSOLE -->
+    <section id="console" class="py-8 lg:py-12 border-b border-[#CCCCCC]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+          <!-- LEFT: SWISS MUSEUM EXHIBITION CURATORIAL PLACARD (5 Cols) -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="swiss-placard rounded-md p-6 sm:p-8 relative">
+              <!-- Exhibition Catalogue Number Header -->
+              <div class="flex items-center justify-between border-b border-[#E5E5E3] pb-3.5 mb-6 font-mono text-[11px] font-semibold tracking-wider text-[#5C5D60] uppercase">
+                <span>EXHIBITION CAT. NO. 04-A</span>
+                <span class="text-[#161618]">2026 / OPEN SPEC</span>
+              </div>
+
+              <!-- Bold Swiss Neo-Grotesque Title -->
+              <h1 class="font-display font-bold text-4xl sm:text-5xl tracking-tight text-[#161618] leading-[1.03] mb-5">
+                Tactile Chroma.<br/>
+                <span class="text-[#FF4D00]">High-Density</span><br/>
+                Optical Matrix.
+              </h1>
+
+              <!-- Curatorial Positioning Copy -->
+              <p class="text-[15px] text-[#3F4043] leading-relaxed mb-6">
+                COSMAC supersedes 1994 1-bit monochrome barcodes with a <strong class="font-semibold text-[#161618]">Configurable Shape Multi-Color Array Code</strong>. By encoding Gray-coded CIELAB chromatic states across custom vector apertures, COSMAC triples physical bit density while surviving real-world lighting drift.
+              </p>
+
+              <!-- Physical Hardware Spec Badges -->
+              <div class="grid grid-cols-2 gap-2.5 pt-4 border-t border-[#E5E5E3] font-mono">
+                <div class="bg-[#F4F4F2] border border-[#D8D8D5] rounded p-3">
+                  <span class="block text-[10px] text-[#5C5D60] uppercase">BIT DENSITY</span>
+                  <span class="text-base font-bold text-[#161618]">3.0× <span class="text-xs font-normal text-[#5C5D60]">vs legacy 1-bit</span></span>
+                </div>
+                <div class="bg-[#F4F4F2] border border-[#D8D8D5] rounded p-3">
+                  <span class="block text-[10px] text-[#5C5D60] uppercase">CHROMA ENGINE</span>
+                  <span class="text-base font-bold text-[#0055FF]">4 / 8-CH LAB</span>
+                </div>
+                <div class="bg-[#F4F4F2] border border-[#D8D8D5] rounded p-3">
+                  <span class="block text-[10px] text-[#5C5D60] uppercase">AUTO-WB MATRIX</span>
+                  <span class="text-base font-bold text-[#161618]">3×3 INV</span>
+                </div>
+                <div class="bg-[#F4F4F2] border border-[#D8D8D5] rounded p-3">
+                  <span class="block text-[10px] text-[#5C5D60] uppercase">ECC FRAMING</span>
+                  <span class="text-base font-bold text-[#00C853]">GF(2⁸) RS</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Museum Curator Note / Acoustic Speaker Grille Strip -->
+            <div class="swiss-placard rounded-md p-4 flex items-center justify-between gap-4">
+              <div class="font-mono text-[11px] text-[#5C5D60] leading-snug">
+                <span class="font-bold text-[#161618] block uppercase">INTERACTIVE VISITOR TERMINAL</span>
+                Actuate switches on the Model-04 chassis to synthesize and export live vector plates.
+              </div>
+              <div class="w-16 h-10 te-speaker-grille shrink-0 opacity-70" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT: COSMAC MODEL-04 TACTILE OPTICAL CONSOLE (7 Cols) -->
+          <div class="lg:col-span-7 bg-[#DFDFDC] border border-[#BDBDBA] rounded-lg p-4 sm:p-6 shadow-sm space-y-5">
+
+            <!-- Chassis Top Silkscreen Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#C6C6C3]">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full led-orange"></span>
+                <span class="font-mono text-xs font-bold tracking-wider uppercase text-[#161618]">
+                  COSMAC OPTICAL CONSOLE // SYNTH-04
+                </span>
+              </div>
+              <div class="flex items-center gap-3 font-mono text-[10px] font-semibold text-[#5C5D60] uppercase">
+                <span>CLOCK: INTERNAL</span>
+                <span>•</span>
+                <span id="matrix-hash" class="text-[#161618]">CRC32: 0x8F41C20E</span>
+              </div>
+            </div>
+
+            <!-- Upper Bay: Recessed OLED Specimen Viewport + Live Telemetry LCD -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+
+              <!-- Recessed Dark Charcoal OLED Viewport (7 Cols) -->
+              <div class="md:col-span-7 te-oled rounded-md p-4 flex flex-col justify-between relative">
+                <!-- OLED Top Status Line -->
+                <div class="flex items-center justify-between font-mono text-[10px] text-[#8E9299] uppercase mb-2">
+                  <span class="flex items-center gap-1.5 text-[#00C853]">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#00C853]"></span>
+                    OLED OPTIC 1:1
+                  </span>
+                  <span id="oled-grid-tag">21×21 MATRIX</span>
+                </div>
+
+                <!-- Centered SVG Matrix with Corner Calibration Crosshairs -->
+                <div class="relative my-2 flex items-center justify-center py-2">
+                  <span class="absolute top-0 left-1 font-mono text-[11px] text-[#5C6066] select-none">+</span>
+                  <span class="absolute top-0 right-1 font-mono text-[11px] text-[#5C6066] select-none">+</span>
+                  <span class="absolute bottom-0 left-1 font-mono text-[11px] text-[#5C6066] select-none">+</span>
+                  <span class="absolute bottom-0 right-1 font-mono text-[11px] text-[#5C6066] select-none">+</span>
+
+                  <div class="bg-white p-2.5 rounded-[3px] shadow-md">
+                    <svg id="cosmac-svg" viewBox="0 0 210 210" class="w-48 h-48 sm:w-52 sm:h-52 block" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="COSMAC Optical Matrix Specimen"></svg>
+                  </div>
+                </div>
+
+                <!-- OLED Bottom Silkscreen Stamp -->
+                <div class="flex items-center justify-between font-mono text-[10px] text-[#8E9299] uppercase pt-2 border-t border-[#25272B]">
+                  <span id="plate-caption">STUDIO SIGNAL // CIRCLE</span>
+                  <span class="text-[#FFB300]">ΔE₀₀ ≥ 46.2</span>
+                </div>
+              </div>
+
+              <!-- Live Telemetry LCD Readout & Export Triggers (5 Cols) -->
+              <div class="md:col-span-5 flex flex-col justify-between gap-3">
+                <!-- Dark LCD Telemetry Readout -->
+                <div class="te-oled rounded-md p-3.5 font-mono space-y-2.5 flex-1">
+                  <div class="flex items-center justify-between text-[10px] text-[#8E9299] border-b border-[#25272B] pb-1.5">
+                    <span>TELEMETRY // LCD</span>
+                    <span class="text-[#FF4D00]">LIVE</span>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+                    <div>
+                      <span class="block text-[9px] text-[#8E9299] uppercase">BYTE DENSITY</span>
+                      <span id="stat-capacity" class="text-sm font-bold text-white">92 B</span>
+                    </div>
+                    <div>
+                      <span class="block text-[9px] text-[#8E9299] uppercase">BITS / MOD</span>
+                      <span id="stat-bpm" class="text-sm font-bold text-[#00C853]">2.00 b/m</span>
+                    </div>
+                    <div>
+                      <span class="block text-[9px] text-[#8E9299] uppercase">ECC OVERHEAD</span>
+                      <span id="stat-ecc" class="text-sm font-bold text-[#FFB300]">15.0% (M)</span>
+                    </div>
+                    <div>
+                      <span class="block text-[9px] text-[#8E9299] uppercase">COLOR ΔE₀₀</span>
+                      <span id="stat-deltae" class="text-sm font-bold text-[#38BDF8]">48.4 MIN</span>
+                    </div>
+                  </div>
+
+                  <div class="pt-2 border-t border-[#25272B] flex items-center justify-between text-[10px]">
+                    <span class="text-[#8E9299]">TOTAL CELLS:</span>
+                    <span id="stat-grid" class="text-white font-semibold">441 MODS</span>
+                  </div>
+                </div>
+
+                <!-- Tactile Export & Copy Spec Keycaps -->
+                <div class="grid grid-cols-1 gap-2">
+                  <button id="download-svg-btn" type="button"
+                    class="te-keycap-orange w-full py-2.5 px-3.5 rounded font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-between cursor-pointer">
+                    <span>EXPORT .SVG</span>
+                    <span>↓ PLATE</span>
+                  </button>
+                  <button id="copy-json-btn" type="button"
+                    class="te-keycap w-full py-2.5 px-3.5 rounded font-mono text-xs font-bold uppercase tracking-wider text-[#161618] flex items-center justify-between cursor-pointer">
+                    <span>COPY SPEC</span>
+                    <span class="text-[#5C5D60]">JSON ⧉</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recessed UTF-8 / URL Payload Terminal Strip -->
+            <div>
+              <div class="flex items-center justify-between font-mono text-[10px] font-bold uppercase text-[#5C5D60] mb-1.5">
+                <label for="payload-input">INPUT STREAM // UTF-8 OR URI PAYLOAD</label>
+                <span id="byte-counter" class="text-[#161618]">28 BYTES</span>
+              </div>
+              <div class="flex gap-2">
+                <input id="payload-input" type="text" maxlength="140" value="https://cosmac.org/model-04"
+                  placeholder="Enter UTF-8 payload string..."
+                  class="te-recessed-slot flex-1 rounded px-3.5 py-2.5 font-mono text-xs font-semibold text-[#161618] transition-colors" />
+                <button id="randomize-btn" type="button"
+                  class="te-keycap px-3.5 py-2.5 rounded font-mono text-[11px] font-bold uppercase text-[#161618] shrink-0 cursor-pointer"
+                  title="Cycle Sample Payload">
+                  SAMPLE ↻
+                </button>
+              </div>
+            </div>
+
+            <!-- Tactile Hardware Switch Banks -->
+            <div class="space-y-4 pt-2 border-t border-[#C6C6C3]">
+
+              <!-- Row 1: Module Geometry Keycaps -->
+              <div>
+                <div class="flex items-center justify-between font-mono text-[10px] font-bold uppercase text-[#5C5D60] mb-1.5">
+                  <span>BANK A // MODULE GEOMETRY</span>
+                  <span>APERTURE ≥ 55%</span>
+                </div>
+                <div id="shape-selector" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <button type="button" data-shape="circle" class="shape-btn te-keycap is-active p-2.5 rounded text-left cursor-pointer">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="led-dot w-2 h-2 rounded-full led-orange"></span>
+                      <svg class="w-4 h-4 text-[#161618]" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="currentColor"/></svg>
+                    </div>
+                    <span class="font-mono text-[11px] font-bold uppercase text-[#161618] block">CIRCLE</span>
+                  </button>
+
+                  <button type="button" data-shape="squircle" class="shape-btn te-keycap p-2.5 rounded text-left cursor-pointer">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="led-dot w-2 h-2 rounded-full led-off"></span>
+                      <svg class="w-4 h-4 text-[#161618]" viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="15" height="15" rx="4" fill="currentColor"/></svg>
+                    </div>
+                    <span class="font-mono text-[11px] font-bold uppercase text-[#161618] block">SQUIRCLE</span>
+                  </button>
+
+                  <button type="button" data-shape="diamond" class="shape-btn te-keycap p-2.5 rounded text-left cursor-pointer">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="led-dot w-2 h-2 rounded-full led-off"></span>
+                      <svg class="w-4 h-4 text-[#161618]" viewBox="0 0 20 20"><polygon points="10,1.5 18.5,10 10,18.5 1.5,10" fill="currentColor"/></svg>
+                    </div>
+                    <span class="font-mono text-[11px] font-bold uppercase text-[#161618] block">DIAMOND</span>
+                  </button>
+
+                  <button type="button" data-shape="arc" class="shape-btn te-keycap p-2.5 rounded text-left cursor-pointer">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="led-dot w-2 h-2 rounded-full led-off"></span>
+                      <svg class="w-4 h-4 text-[#161618]" viewBox="0 0 20 20"><path d="M2.5,2.5 H17.5 A15,15 0 0 1 2.5,17.5 Z" fill="currentColor"/></svg>
+                    </div>
+                    <span class="font-mono text-[11px] font-bold uppercase text-[#161618] block">QTR-ARC</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Row 2: Chroma Bank Keycaps -->
+              <div>
+                <div class="flex items-center justify-between font-mono text-[10px] font-bold uppercase text-[#5C5D60] mb-1.5">
+                  <span>BANK B // CHROMA BANK</span>
+                  <span>CIELAB QUANTIZATION</span>
+                </div>
+                <div id="palette-selector" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <button type="button" data-palette="signal" class="palette-btn te-keycap is-active p-2.5 rounded text-left cursor-pointer">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="led-dot w-2 h-2 rounded-full led-cobalt"></span>
+                      <span class="font-mono text-[10px] font-bold text-[#5C5D60]">2-BIT</span>
+                    </div>
+                    <span class="font-mono text-[11px] font-bold uppercase text-[#161618] block mb-1.5">STUDIO SIGNAL</span>
+                    <div class="flex items-center gap-1">
+                      <span class="w-3.5 h-2 rounded-[1px] bg-[#FF4D00]"></span>
+                      <span class="w-3.5 h-2 rounded-[1px] bg-[#0055FF]"></span>
+                      <span class="w-3.5 h-2 rounded-[1px] bg-[#00C853]"></span>
+                      <span class="w-3.5 h-2 rounded-[1px] bg-[#161618]"></span>
+                    </div>
+                  </button>
+
+                  <button type="button" data-palette="cmyklab" class="palette-btn te-keycap p-2.5 rounded text-left cursor-pointer">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="led-dot w-2 h-2 rounded-full led-off"></span>
+                      <span class="font-mono text-[10px] font-bold text-[#5C5D60]">2-BIT</span>
+                    </div>
+                    <span class="font-mono text-[11px] font-bold uppercase text-[#161618] block mb-1.5">CMYK-LAB</span>
+                    <div class="flex items-center gap-1">
+                      <span class="w-3.5 h-2 rounded-[1px] bg-[#0099E5]"></span>
+                      <span class="w-3.5 h-2 rounded-[1px] bg-[#E6007E]"></span>
+                      <span class="w-3.5 h-2 rounded-[1px] bg-[#FFB300]"></span>
+                      <span class="w-3.5 h-2 rounded-[1px] bg-[#161618]"></span>
+                    </div>
+                  </button>
+
+                  <button type="button" data-palette="spectrum8" class="palette-btn te-keycap p-2.5 rounded text-left cursor-pointer">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="led-dot w-2 h-2 rounded-full led-off"></span>
+                      <span class="font-mono text-[10px] font-bold text-[#5C5D60]">3-BIT</span>
+                    </div>
+                    <span class="font-mono text-[11px] font-bold uppercase text-[#161618] block mb-1.5">8-CH SPECTRUM</span>
+                    <div class="flex items-center gap-0.5">
+                      <span class="w-2.5 h-2 rounded-[1px] bg-[#FF4D00]"></span>
+                      <span class="w-2.5 h-2 rounded-[1px] bg-[#FFB300]"></span>
+                      <span class="w-2.5 h-2 rounded-[1px] bg-[#00C853]"></span>
+                      <span class="w-2.5 h-2 rounded-[1px] bg-[#00A8E8]"></span>
+                      <span class="w-2.5 h-2 rounded-[1px] bg-[#0055FF]"></span>
+                      <span class="w-2.5 h-2 rounded-[1px] bg-[#7C3AED]"></span>
+                      <span class="w-2.5 h-2 rounded-[1px] bg-[#E6007E]"></span>
+                      <span class="w-2.5 h-2 rounded-[1px] bg-[#161618]"></span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Row 3: ECC Level & Grid Density Banks -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- ECC Level -->
+                <div>
+                  <span class="block font-mono text-[10px] font-bold uppercase text-[#5C5D60] mb-1.5">BANK C // ECC LEVEL</span>
+                  <div id="ecc-selector" class="grid grid-cols-4 gap-1.5">
+                    <button type="button" data-ecc="L" class="ecc-btn te-keycap py-2 px-1.5 rounded font-mono text-[11px] font-bold uppercase text-[#161618] flex flex-col items-center gap-1 cursor-pointer">
+                      <span class="led-dot w-1.5 h-1.5 rounded-full led-off"></span>
+                      <span>L 7%</span>
+                    </button>
+                    <button type="button" data-ecc="M" class="ecc-btn te-keycap is-active py-2 px-1.5 rounded font-mono text-[11px] font-bold uppercase text-[#161618] flex flex-col items-center gap-1 cursor-pointer">
+                      <span class="led-dot w-1.5 h-1.5 rounded-full led-mint"></span>
+                      <span>M 15%</span>
+                    </button>
+                    <button type="button" data-ecc="Q" class="ecc-btn te-keycap py-2 px-1.5 rounded font-mono text-[11px] font-bold uppercase text-[#161618] flex flex-col items-center gap-1 cursor-pointer">
+                      <span class="led-dot w-1.5 h-1.5 rounded-full led-off"></span>
+                      <span>Q 25%</span>
+                    </button>
+                    <button type="button" data-ecc="H" class="ecc-btn te-keycap py-2 px-1.5 rounded font-mono text-[11px] font-bold uppercase text-[#161618] flex flex-col items-center gap-1 cursor-pointer">
+                      <span class="led-dot w-1.5 h-1.5 rounded-full led-off"></span>
+                      <span>H 30%</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Grid Density -->
+                <div>
+                  <span class="block font-mono text-[10px] font-bold uppercase text-[#5C5D60] mb-1.5">BANK D // GRID DENSITY</span>
+                  <div id="grid-selector" class="grid grid-cols-3 gap-1.5">
+                    <button type="button" data-grid="17" class="grid-btn te-keycap py-2 px-2 rounded font-mono text-[11px] font-bold uppercase text-[#161618] flex flex-col items-center gap-1 cursor-pointer">
+                      <span class="led-dot w-1.5 h-1.5 rounded-full led-off"></span>
+                      <span>17×17</span>
+                    </button>
+                    <button type="button" data-grid="21" class="grid-btn te-keycap is-active py-2 px-2 rounded font-mono text-[11px] font-bold uppercase text-[#161618] flex flex-col items-center gap-1 cursor-pointer">
+                      <span class="led-dot w-1.5 h-1.5 rounded-full led-amber"></span>
+                      <span>21×21</span>
+                    </button>
+                    <button type="button" data-grid="25" class="grid-btn te-keycap py-2 px-2 rounded font-mono text-[11px] font-bold uppercase text-[#161618] flex flex-col items-center gap-1 cursor-pointer">
+                      <span class="led-dot w-1.5 h-1.5 rounded-full led-off"></span>
+                      <span>25×25</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. "WHY NOT LEGACY 1-BIT?" EXHIBITION COMPARISON PLACARD GRID -->
+    <section id="placards" class="py-12 lg:py-16 border-b border-[#CCCCCC]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+          <div>
+            <span class="font-mono text-xs font-bold tracking-widest uppercase text-[#0055FF] block mb-1.5">
+              GALLERY WALL 02 // COMPARATIVE BENCHMARKS
+            </span>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-[#161618]">
+              Why Not Legacy 1-Bit?
+            </h2>
+          </div>
+          <p class="font-mono text-xs text-[#5C5D60] max-w-md">
+            1994 Binary Grid vs. COSMAC Spec v0.4 Multi-Channel Optical Matrix
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+
+          <!-- Placard 1: Chromatic Channel Density -->
+          <article class="swiss-placard rounded-md p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between font-mono text-[11px] font-bold text-[#5C5D60] border-b border-[#E5E5E3] pb-3 mb-4">
+                <span>PLACARD 01</span>
+                <span class="text-[#FF4D00]">+200% GAIN</span>
+              </div>
+              <div class="font-display font-bold text-4xl text-[#161618] mb-2">3.0×</div>
+              <h3 class="font-bold text-base text-[#161618] mb-2">Chromatic Channel Density</h3>
+              <p class="text-sm text-[#4A4B4E] leading-relaxed mb-5">
+                Gray-coded CIELAB spectral states encode up to 3 bits per physical module, shrinking physical print area by 62% on hardware chassis and packaging.
+              </p>
+            </div>
+            <div class="bg-[#F4F4F2] border border-[#DDDDDA] rounded p-3 font-mono text-xs space-y-1">
+              <div class="flex justify-between text-[#5C5D60]">
+                <span>Legacy 1994:</span>
+                <span>1.00 bit/cell</span>
+              </div>
+              <div class="flex justify-between font-bold text-[#161618]">
+                <span>COSMAC:</span>
+                <span class="text-[#FF4D00]">2.00 – 3.00 bit/cell</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Placard 2: Configurable Primitive Geometry -->
+          <article class="swiss-placard rounded-md p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between font-mono text-[11px] font-bold text-[#5C5D60] border-b border-[#E5E5E3] pb-3 mb-4">
+                <span>PLACARD 02</span>
+                <span class="text-[#0055FF]">VECTOR</span>
+              </div>
+              <div class="font-display font-bold text-4xl text-[#161618] mb-2">≥55%</div>
+              <h3 class="font-bold text-base text-[#161618] mb-2">Configurable Primitive Geometry</h3>
+              <p class="text-sm text-[#4A4B4E] leading-relaxed mb-5">
+                Gaussian centroid sampling liberates optical codes from harsh square pixels—supporting circles, squircles, diamonds, and quarter-arcs natively.
+              </p>
+            </div>
+            <div class="bg-[#F4F4F2] border border-[#DDDDDA] rounded p-3 font-mono text-xs space-y-1">
+              <div class="flex justify-between text-[#5C5D60]">
+                <span>Legacy 1994:</span>
+                <span>Square Grid Only</span>
+              </div>
+              <div class="flex justify-between font-bold text-[#161618]">
+                <span>COSMAC:</span>
+                <span class="text-[#0055FF]">Any Form ≥55% Area</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Placard 3: Illuminant Auto-Calibration -->
+          <article class="swiss-placard rounded-md p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between font-mono text-[11px] font-bold text-[#5C5D60] border-b border-[#E5E5E3] pb-3 mb-4">
+                <span>PLACARD 03</span>
+                <span class="text-[#00C853]">AUTO-WB</span>
+              </div>
+              <div class="font-display font-bold text-4xl text-[#161618] mb-2">3×3</div>
+              <h3 class="font-bold text-base text-[#161618] mb-2">Illuminant Auto-Calibration</h3>
+              <p class="text-sm text-[#4A4B4E] leading-relaxed mb-5">
+                On-matrix reference swatches enable real-time 3×3 color matrix inversion per frame—neutralizing warm gallery spotlights or tinted LEDs.
+              </p>
+            </div>
+            <div class="bg-[#F4F4F2] border border-[#DDDDDA] rounded p-3 font-mono text-xs space-y-1">
+              <div class="flex justify-between text-[#5C5D60]">
+                <span>Legacy 1994:</span>
+                <span>1-Bit Luma Cutoff</span>
+              </div>
+              <div class="flex justify-between font-bold text-[#161618]">
+                <span>COSMAC:</span>
+                <span class="text-[#00C853]">2700K–9500K Lock</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Placard 4: Reed-Solomon + CRC32 Framing -->
+          <article class="swiss-placard rounded-md p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between font-mono text-[11px] font-bold text-[#5C5D60] border-b border-[#E5E5E3] pb-3 mb-4">
+                <span>PLACARD 04</span>
+                <span class="text-[#FFB300]">GF(2⁸)</span>
+              </div>
+              <div class="font-display font-bold text-4xl text-[#161618] mb-2">30%</div>
+              <h3 class="font-bold text-base text-[#161618] mb-2">Reed-Solomon + CRC32 Framing</h3>
+              <p class="text-sm text-[#4A4B4E] leading-relaxed mb-5">
+                Galois Field GF(2⁸) parity interleaving paired with deterministic CRC32 packet headers recovers up to 30% surface scuffing or occlusion.
+              </p>
+            </div>
+            <div class="bg-[#F4F4F2] border border-[#DDDDDA] rounded p-3 font-mono text-xs space-y-1">
+              <div class="flex justify-between text-[#5C5D60]">
+                <span>POLYNOMIAL:</span>
+                <span>0x11D Primitive</span>
+              </div>
+              <div class="flex justify-between font-bold text-[#161618]">
+                <span>VERIFICATION:</span>
+                <span class="text-[#D97706]">CRC32 + RS Parity</span>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. INTERACTIVE 5-LAYER ANATOMY X-RAY CONSOLE -->
+    <section id="xray" class="py-12 lg:py-16 border-b border-[#CCCCCC]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="mb-8">
+          <span class="font-mono text-xs font-bold tracking-widest uppercase text-[#00C853] block mb-1.5">
+            GALLERY WALL 03 // STRUCTURAL DIAGNOSTICS
+          </span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-[#161618]">
+            5-Layer Anatomy X-Ray Console
+          </h2>
+          <p class="text-sm text-[#5C5D60] mt-1">
+            Actuate any hardware layer switch below to isolate its optical coordinates and register telemetry.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Left Hardware Layer-Selector Switches (6 Cols) -->
+          <div class="lg:col-span-6 space-y-2.5" id="xray-controls">
+            <button type="button" data-layer="all" class="xray-btn te-keycap is-active w-full text-left p-4 rounded-md cursor-pointer">
+              <div class="flex items-center justify-between font-mono text-xs font-bold text-[#161618] mb-1">
+                <span class="flex items-center gap-2.5">
+                  <span class="xray-led w-2 h-2 rounded-full led-orange"></span>
+                  00 // COMPOSITE OPTICAL MATRIX
+                </span>
+                <span class="text-[10px] text-[#5C5D60]">ALL REGISTERS</span>
+              </div>
+              <p class="text-xs text-[#4A4B4E] pl-4.5">Full assembly combining quiet-zone frame, corner finder anchors, chromatic strip, timing tracks, and Reed-Solomon payload.</p>
+            </button>
+
+            <button type="button" data-layer="quiet" class="xray-btn te-keycap w-full text-left p-4 rounded-md cursor-pointer">
+              <div class="flex items-center justify-between font-mono text-xs font-bold text-[#161618] mb-1">
+                <span class="flex items-center gap-2.5">
+                  <span class="xray-led w-2 h-2 rounded-full led-off"></span>
+                  01 // QUIET-ZONE FRAME
+                </span>
+                <span class="text-[10px] text-[#5C5D60]">2M PERIMETER</span>
+              </div>
+              <p class="text-xs text-[#4A4B4E]">2-module clear outer optical margin plus 1-cell isolation buffers preventing chassis silkscreen from bleeding into finders.</p>
+            </button>
+
+            <button type="button" data-layer="finder" class="xray-btn te-keycap w-full text-left p-4 rounded-md cursor-pointer">
+              <div class="flex items-center justify-between font-mono text-xs font-bold text-[#161618] mb-1">
+                <span class="flex items-center gap-2.5">
+                  <span class="xray-led w-2 h-2 rounded-full led-off"></span>
+                  02 // ASYMMETRIC FINDER ANCHORS
+                </span>
+                <span class="text-[10px] text-[#5C5D60]">3× CORNERS + KEY</span>
+              </div>
+              <p class="text-xs text-[#4A4B4E]">1:1:3:1:1 concentric targets in TL, TR, and BL corners plus a 3×3 orientation key at BR for 360° perspective homography.</p>
+            </button>
+
+            <button type="button" data-layer="calibration" class="xray-btn te-keycap w-full text-left p-4 rounded-md cursor-pointer">
+              <div class="flex items-center justify-between font-mono text-xs font-bold text-[#161618] mb-1">
+                <span class="flex items-center gap-2.5">
+                  <span class="xray-led w-2 h-2 rounded-full led-off"></span>
+                  03 // CHROMATIC CALIBRATION STRIP
+                </span>
+                <span class="text-[10px] text-[#5C5D60]">ROW 8 / COL 8</span>
+              </div>
+              <p class="text-xs text-[#4A4B4E]">Dedicated reference swatches containing pure primaries and carbon anchors to neutralize ambient illuminant color shifts.</p>
+            </button>
+
+            <button type="button" data-layer="timing" class="xray-btn te-keycap w-full text-left p-4 rounded-md cursor-pointer">
+              <div class="flex items-center justify-between font-mono text-xs font-bold text-[#161618] mb-1">
+                <span class="flex items-center gap-2.5">
+                  <span class="xray-led w-2 h-2 rounded-full led-off"></span>
+                  04 // TIMING CLOCK TRACKS
+                </span>
+                <span class="text-[10px] text-[#5C5D60]">ROW 6 / COL 6</span>
+              </div>
+              <p class="text-xs text-[#4A4B4E]">Alternating high-contrast clock pulses bridging finder anchors to lock sub-pixel grid pitch across curved industrial enclosures.</p>
+            </button>
+
+            <button type="button" data-layer="payload" class="xray-btn te-keycap w-full text-left p-4 rounded-md cursor-pointer">
+              <div class="flex items-center justify-between font-mono text-xs font-bold text-[#161618] mb-1">
+                <span class="flex items-center gap-2.5">
+                  <span class="xray-led w-2 h-2 rounded-full led-off"></span>
+                  05 // REED-SOLOMON DATA PAYLOAD
+                </span>
+                <span class="text-[10px] text-[#5C5D60]">DATA + PARITY</span>
+              </div>
+              <p class="text-xs text-[#4A4B4E]">Gray-coded multi-channel bitstream encoding UTF-8 payload bytes interleaved with GF(2⁸) Reed-Solomon parity symbols.</p>
+            </button>
+          </div>
+
+          <!-- Right Interactive X-Ray Specimen Viewport & Hardware Registers (6 Cols) -->
+          <div class="lg:col-span-6 bg-[#DFDFDC] border border-[#BDBDBA] rounded-lg p-5 sm:p-6">
+            <div class="flex items-center justify-between font-mono text-xs font-bold uppercase text-[#161618] pb-3 mb-4 border-b border-[#C6C6C3]">
+              <span id="xray-badge" class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full led-orange"></span>
+                LAYER: 00_COMPOSITE_ALL
+              </span>
+              <span class="text-[#5C5D60]">21×21 REF UNIT</span>
+            </div>
+
+            <!-- Recessed OLED X-Ray Viewport -->
+            <div class="te-oled rounded-md p-6 flex items-center justify-center mb-5 relative">
+              <span class="absolute top-2.5 left-3 font-mono text-[10px] text-[#6E7278]">X-RAY // ISOLATION</span>
+              <span class="absolute top-2.5 right-3 font-mono text-[10px] text-[#00C853]">LOCKED</span>
+              <div class="bg-white p-3 rounded-[3px]">
+                <svg id="xray-svg" viewBox="0 0 210 210" class="w-52 h-52 sm:w-60 sm:h-60 block"></svg>
+              </div>
+            </div>
+
+            <!-- Exhibition Placard Description -->
+            <div class="swiss-placard rounded p-4 mb-4">
+              <h3 id="xray-title" class="font-display font-bold text-xl text-[#161618] mb-1.5">Composite Optical Matrix</h3>
+              <p id="xray-desc" class="text-xs sm:text-sm text-[#4A4B4E] leading-relaxed">
+                Every COSMAC matrix balances structural registration anchors with spectrally calibrated data modules. Select any hardware layer switch to isolate its cells.
+              </p>
+            </div>
+
+            <!-- Hardware Register Telemetry Strip -->
+            <div class="te-oled rounded p-3.5 font-mono text-xs grid grid-cols-3 gap-3">
+              <div>
+                <span class="block text-[9px] text-[#8E9299] uppercase">REG ADDRESS</span>
+                <span id="xray-addr" class="font-bold text-white">0x00–0x1B8</span>
+              </div>
+              <div>
+                <span class="block text-[9px] text-[#8E9299] uppercase">CELL ALLOC</span>
+                <span id="xray-alloc" class="font-bold text-[#FFB300]">441 MODS</span>
+              </div>
+              <div>
+                <span class="block text-[9px] text-[#8E9299] uppercase">DSP STAGE</span>
+                <span id="xray-pass" class="font-bold text-[#00C853]">PASS 0→4</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ROLE-ADAPTIVE DOCUMENTATION RACK -->
+    <section id="docs" class="py-12 lg:py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+          <div>
+            <span class="font-mono text-xs font-bold tracking-widest uppercase text-[#FF4D00] block mb-1.5">
+              GALLERY WALL 04 // TECHNICAL ARCHIVE
+            </span>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-[#161618]">
+              Role-Adaptive Documentation Rack
+            </h2>
+          </div>
+
+          <!-- Hardware-Tabbed Documentation Switcher -->
+          <div id="role-tabs" class="flex flex-wrap gap-2 font-mono text-xs font-bold uppercase">
+            <button type="button" data-role="builder" class="role-tab te-keycap is-active px-4 py-2.5 rounded text-[#161618] flex items-center gap-2 cursor-pointer">
+              <span class="tab-led w-2 h-2 rounded-full led-orange"></span>
+              <span>BUILDER // SDK</span>
+            </button>
+            <button type="button" data-role="designer" class="role-tab te-keycap px-4 py-2.5 rounded text-[#161618] flex items-center gap-2 cursor-pointer">
+              <span class="tab-led w-2 h-2 rounded-full led-off"></span>
+              <span>DESIGNER // PRINT</span>
+            </button>
+            <button type="button" data-role="specnerd" class="role-tab te-keycap px-4 py-2.5 rounded text-[#161618] flex items-center gap-2 cursor-pointer">
+              <span class="tab-led w-2 h-2 rounded-full led-off"></span>
+              <span>SPEC NERD // BITSTREAM</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- RACK MODULE 1: BUILDER // SDK -->
+        <div id="panel-builder" class="role-panel grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-[#DFDFDC] border border-[#BDBDBA] rounded-lg p-4">
+            <div class="flex items-center justify-between font-mono text-xs font-bold text-[#161618] mb-3">
+              <span class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full led-cobalt"></span>
+                MODULE A // TYPESCRIPT & WASM ENCODER
+              </span>
+              <button type="button" data-copy="ts-code" class="copy-snippet-btn te-keycap px-2.5 py-1 rounded text-[10px] cursor-pointer">
+                COPY ⧉
+              </button>
+            </div>
+            <pre id="ts-code" class="te-oled rounded p-4 font-mono text-xs text-[#E5E7EB] overflow-x-auto leading-relaxed"><code><span class="text-[#FF4D00]">import</span> { encodeCosmac, ChromaBank, Primitive } <span class="text-[#FF4D00]">from</span> <span class="text-[#00C853]">'@cosmac/core'</span>;
+
+<span class="text-[#38BDF8]">const</span> symbol = <span class="text-[#FF4D00]">await</span> encodeCosmac({
+  payload: <span class="text-[#00C853]">'https://cosmac.org/model-04'</span>,
+  chromaBank: ChromaBank.STUDIO_SIGNAL,
+  primitive: Primitive.CIRCLE,
+  gridSize: <span class="text-[#FFB300]">21</span>,
+  eccLevel: <span class="text-[#00C853]">'M'</span>, <span class="text-[#6E7278]">// 15% Reed-Solomon GF(2^8)</span>
+});
+
+<span class="text-[#38BDF8]">const</span> svgPlate = symbol.toSVG({ quietZone: <span class="text-[#FFB300]">2</span> });</code></pre>
+          </div>
+
+          <div class="bg-[#DFDFDC] border border-[#BDBDBA] rounded-lg p-4">
+            <div class="flex items-center justify-between font-mono text-xs font-bold text-[#161618] mb-3">
+              <span class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full led-mint"></span>
+                MODULE B // RUST NO_STD VISION DECODER
+              </span>
+              <button type="button" data-copy="rs-code" class="copy-snippet-btn te-keycap px-2.5 py-1 rounded text-[10px] cursor-pointer">
+                COPY ⧉
+              </button>
+            </div>
+            <pre id="rs-code" class="te-oled rounded p-4 font-mono text-xs text-[#E5E7EB] overflow-x-auto leading-relaxed"><code><span class="text-[#FF4D00]">use</span> cosmac_rs::{Decoder, FrameBuffer, WhiteBalance};
+
+<span class="text-[#FF4D00]">pub fn</span> <span class="text-[#38BDF8]">scan_optical_plate</span>(frame: &FrameBuffer) -> <span class="text-[#FFB300]">Result</span>&lt;Vec&lt;u8&gt;, cosmac_rs::Error&gt; {
+    <span class="text-[#38BDF8]">let mut</span> decoder = Decoder::new()
+        .with_calibration(WhiteBalance::StripMatrix3x3)
+        .with_centroid_kernel(<span class="text-[#FFB300]">0.45</span>);
+
+    <span class="text-[#38BDF8]">let</span> matrix = decoder.decode(frame)?;
+    <span class="text-[#FFB300]">Ok</span>(matrix.into_payload())
+}</code></pre>
+          </div>
+        </div>
+
+        <!-- RACK MODULE 2: DESIGNER // PRINT -->
+        <div id="panel-designer" class="role-panel hidden grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="swiss-placard rounded-md p-6">
+            <span class="font-mono text-xs font-bold text-[#FF4D00] block mb-2">TOLERANCE 01 // CONTRAST</span>
+            <h3 class="font-display font-bold text-xl text-[#161618] mb-2">Minimum ΔE₀₀ ≥ 38.0</h3>
+            <p class="text-sm text-[#4A4B4E] leading-relaxed mb-4">
+              Custom spot inks, silkscreen pigments, and anodized metal plates remain compliant when every chroma state maintains a perceptual CIEDE2000 distance ≥ 38.0 against sibling states and substrate.
+            </p>
+            <div class="bg-[#F4F4F2] border border-[#DDDDDA] rounded p-3 font-mono text-xs font-bold text-[#161618]">
+              STUDIO SIGNAL ΔE₀₀: <span class="text-[#00C853]">54.2 (PASS)</span>
+            </div>
+          </div>
+
+          <div class="swiss-placard rounded-md p-6">
+            <span class="font-mono text-xs font-bold text-[#0055FF] block mb-2">TOLERANCE 02 // GEOMETRY</span>
+            <h3 class="font-display font-bold text-xl text-[#161618] mb-2">Primitive Area ≥ 55%</h3>
+            <p class="text-sm text-[#4A4B4E] leading-relaxed mb-4">
+              Custom geometric modules (circles, squircles, diamonds, quarter-arcs) must occupy at least 55% of the cell bounding box centered on <code class="font-mono text-[#161618]">(0.5, 0.5)</code>.
+            </p>
+            <div class="bg-[#F4F4F2] border border-[#DDDDDA] rounded p-3 font-mono text-xs font-bold text-[#161618]">
+              INK GAIN COMPENSATION: <span class="text-[#0055FF]">-0.04M</span>
+            </div>
+          </div>
+
+          <div class="swiss-placard rounded-md p-6">
+            <span class="font-mono text-xs font-bold text-[#00C853] block mb-2">TOLERANCE 03 // QUIET ZONE</span>
+            <h3 class="font-display font-bold text-xl text-[#161618] mb-2">2-Module Clear Margin</h3>
+            <p class="text-sm text-[#4A4B4E] leading-relaxed mb-4">
+              Maintain an unobstructed 2.0-module perimeter around all four edges of the matrix. Matte substrates (L* ≥ 84) prevent specular glare spikes under studio lighting.
+            </p>
+            <div class="bg-[#F4F4F2] border border-[#DDDDDA] rounded p-3 font-mono text-xs font-bold text-[#161618]">
+              MIN PITCH: <span class="text-[#FF4D00]">0.35 MM @ 300 DPI</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RACK MODULE 3: SPEC NERD // BITSTREAM -->
+        <div id="panel-specnerd" class="role-panel hidden swiss-placard rounded-md p-6 sm:p-8">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 space-y-4">
+              <span class="font-mono text-xs font-bold uppercase text-[#0055FF] block">
+                BIG-ENDIAN BITSTREAM PACKET FRAMING // REV 0.4
+              </span>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs text-center">
+                <div class="p-3 bg-[#141517] text-white rounded">
+                  <div class="font-bold text-[#FF4D00]">VER + MODE</div>
+                  <div class="text-[11px] text-[#8E9299] mt-1">8 BITS</div>
+                </div>
+                <div class="p-3 bg-[#141517] text-white rounded">
+                  <div class="font-bold text-[#38BDF8]">BYTE LEN</div>
+                  <div class="text-[11px] text-[#8E9299] mt-1">12 BITS</div>
+                </div>
+                <div class="p-3 bg-[#141517] text-white rounded">
+                  <div class="font-bold text-[#00C853]">UTF-8 DATA</div>
+                  <div class="text-[11px] text-[#8E9299] mt-1">N × 8 BITS</div>
+                </div>
+                <div class="p-3 bg-[#141517] text-white rounded">
+                  <div class="font-bold text-[#FFB300]">RS PARITY</div>
+                  <div class="text-[11px] text-[#8E9299] mt-1">K × 8 BITS</div>
+                </div>
+              </div>
+              <p class="text-sm text-[#4A4B4E] leading-relaxed">
+                Forward error correction operates over Galois Field <code class="font-mono font-bold text-[#161618] bg-[#F4F4F2] px-1.5 py-0.5 rounded border border-[#DDDDDA]">GF(2⁸)</code> using irreducible primitive polynomial <code class="font-mono font-bold text-[#161618] bg-[#F4F4F2] px-1.5 py-0.5 rounded border border-[#DDDDDA]">P(x) = x⁸ + x⁴ + x³ + x² + 1 (0x11D)</code>. Chromatic states are Gray-coded so single-channel spectral drift induces at most 1 bit error per cell.
+              </p>
+            </div>
+
+            <div class="te-oled rounded p-4 font-mono text-xs space-y-2.5 text-white">
+              <div class="font-bold uppercase text-[#FF4D00] border-b border-[#25272B] pb-2">CIELAB MATRIX SOLVER</div>
+              <div class="bg-[#1E2024] p-2.5 rounded text-[#00C853] font-semibold">
+                C_cal = M_calib⁻¹ · (C_obs − C_k)
+              </div>
+              <div class="flex justify-between text-[#8E9299]">
+                <span>GRAY CODING:</span>
+                <span class="font-bold text-white">HAMMING = 1</span>
+              </div>
+              <div class="flex justify-between text-[#8E9299]">
+                <span>DATA MASKING:</span>
+                <span class="font-bold text-white">4-KERNEL MIN-VAR</span>
+              </div>
+              <div class="flex justify-between text-[#8E9299]">
+                <span>MAX SYMBOL (V10):</span>
+                <span class="font-bold text-white">57×57 (9,747 BITS)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ANODIZED CHASSIS FOOTER -->
+  <footer class="bg-[#DFDFDC] border-t border-[#CCCCCC] py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] font-semibold text-[#5C5D60] uppercase">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full led-orange"></span>
+        <span class="text-[#161618]">COSMAC // MODEL-04</span>
+        <span>— SWISS OPTICAL EXHIBITION & SPECIFICATION</span>
+      </div>
+      <div>
+        <span>OPEN HARDWARE & PROTOCOL • CC-BY-4.0 / APACHE-2.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // =========================================================================
+      // 1. HARDWARE STATE & TE / SWISS CHROMA BANKS
+      // =========================================================================
+      const state = {
+        payload: 'https://cosmac.org/model-04',
+        shape: 'circle',      // 'circle' | 'squircle' | 'diamond' | 'arc'
+        palette: 'signal',    // 'signal' | 'cmyklab' | 'spectrum8'
+        gridSize: 21,         // 17 | 21 | 25
+        ecc: 'M',             // 'L' | 'M' | 'Q' | 'H'
+        xrayLayer: 'all'      // 'all' | 'quiet' | 'finder' | 'calibration' | 'timing' | 'payload'
+      };
+
+      const PALETTES = {
+        signal: {
+          label: 'STUDIO SIGNAL',
+          bpm: 2,
+          deltaE: '54.2 MIN',
+          colors: ['#FF4D00', '#0055FF', '#00C853', '#161618']
+        },
+        cmyklab: {
+          label: 'CMYK-LAB',
+          bpm: 2,
+          deltaE: '48.4 MIN',
+          colors: ['#0099E5', '#E6007E', '#FFB300', '#161618']
+        },
+        spectrum8: {
+          label: '8-CH SPECTRUM',
+          bpm: 3,
+          deltaE: '39.6 MIN',
+          colors: ['#FF4D00', '#FFB300', '#00C853', '#00A8E8', '#0055FF', '#7C3AED', '#E6007E', '#161618']
+        }
+      };
+
+      const ECC_META = {
+        L: { pct: '7.0%', ratio: 0.07 },
+        M: { pct: '15.0%', ratio: 0.15 },
+        Q: { pct: '25.0%', ratio: 0.25 },
+        H: { pct: '30.0%', ratio: 0.30 }
+      };
+
+      const SAMPLE_PAYLOADS = [
+        'https://cosmac.org/model-04',
+        'KUNSTHALLE://CH-8005-OPTICAL-PLATE-04',
+        '{"unit":"MODEL-04","chroma":"SIGNAL","ecc":"GF256"}',
+        'ipfs://bafybeicosmacswissmuseumexhibition2026'
+      ];
+      let sampleIdx = 0;
+
+      // =========================================================================
+      // 2. DETERMINISTIC COSMAC MATRIX ENGINE
+      // =========================================================================
+      function hashString(str) {
+        let h = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
+        }
+        return h >>> 0;
+      }
+
+      function createSeededRng(seed) {
+        let s = seed >>> 0;
+        return function () {
+          s = (s + 0x6D2B79F5) | 0;
+          let t = Math.imul(s ^ (s >>> 15), 1 | s);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function getFinderRole(lr, lc) {
+        if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return 'outer';
+        if (lr === 1 || lr === 5 || lc === 1 || lc === 5) return 'gap';
+        return 'core';
+      }
+
+      function classifyCell(r, c, N) {
+        // 1. Top-Left Finder + separator
+        if (r <= 6 && c <= 6) return { layer: 'finder', role: getFinderRole(r, c) };
+        if ((r === 7 && c <= 7) || (c === 7 && r <= 7)) return { layer: 'quiet', role: 'separator' };
+
+        // 2. Top-Right Finder + separator
+        if (r <= 6 && c >= N - 7) return { layer: 'finder', role: getFinderRole(r, c - (N - 7)) };
+        if ((r === 7 && c >= N - 8) || (c === N - 8 && r <= 7)) return { layer: 'quiet', role: 'separator' };
+
+        // 3. Bottom-Left Finder + separator
+        if (r >= N - 7 && c <= 6) return { layer: 'finder', role: getFinderRole(r - (N - 7), c) };
+        if ((r === N - 8 && c <= 7) || (c === 7 && r >= N - 8)) return { layer: 'quiet', role: 'separator' };
+
+        // 4. Bottom-Right Orientation Key
+        if (r >= N - 5 && r <= N - 3 && c >= N - 5 && c <= N - 3) {
+          const isCenter = (r === N - 4 && c === N - 4);
+          return { layer: 'finder', role: isCenter ? 'core' : 'ring' };
+        }
+
+        // 5. Timing Clock Tracks
+        if (r === 6 && c >= 8 && c <= N - 9) {
+          return { layer: 'timing', role: (c % 2 === 0) ? 'high' : 'low' };
+        }
+        if (c === 6 && r >= 8 && r <= N - 9) {
+          return { layer: 'timing', role: (r % 2 === 0) ? 'high' : 'low' };
+        }
+
+        // 6. Chromatic Calibration Strip
+        if (r === 8 && c >= 8 && c <= 11) {
+          return { layer: 'calibration', swatchIdx: c - 8 };
+        }
+        if (c === 8 && r >= 9 && r <= 11) {
+          return { layer: 'calibration', swatchIdx: r - 8 };
+        }
+
+        // 7. Reed-Solomon Data Payload
+        return { layer: 'payload' };
+      }
+
+      function renderPrimitiveSVG(r, c, cellSize, fill, shape, layer, opacity = 1, rotSeed = 0) {
+        const x = c * cellSize;
+        const y = r * cellSize;
+        const pad = cellSize * 0.08;
+        const s = cellSize - pad * 2;
+        const cx = x + cellSize / 2;
+        const cy = y + cellSize / 2;
+        const attrs = `fill="${fill}" opacity="${opacity}" class="cosmac-module" data-layer="${layer}"`;
+
+        switch (shape) {
+          case 'circle':
+            return `<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${(s / 2).toFixed(2)}" ${attrs} />`;
+
+          case 'diamond': {
+            const half = s / 2;
+            const pts = `${cx.toFixed(2)},${(cy - half).toFixed(2)} ${(cx + half).toFixed(2)},${cy.toFixed(2)} ${cx.toFixed(2)},${(cy + half).toFixed(2)} ${(cx - half).toFixed(2)},${cy.toFixed(2)}`;
+            return `<polygon points="${pts}" ${attrs} />`;
+          }
+
+          case 'arc': {
+            const x0 = x + pad, y0 = y + pad, x1 = x0 + s, y1 = y0 + s;
+            const rad = s.toFixed(2);
+            const rot = (rotSeed % 4) * 90;
+            const d = `M ${x0.toFixed(2)},${y0.toFixed(2)} H ${x1.toFixed(2)} A ${rad},${rad} 0 0 1 ${x0.toFixed(2)},${y1.toFixed(2)} Z`;
+            return `<path d="${d}" transform="rotate(${rot} ${cx.toFixed(2)} ${cy.toFixed(2)})" ${attrs} />`;
+          }
+
+          case 'squircle':
+          default:
+            return `<rect x="${(x + pad).toFixed(2)}" y="${(y + pad).toFixed(2)}" width="${s.toFixed(2)}" height="${s.toFixed(2)}" rx="${(s * 0.28).toFixed(2)}" ${attrs} />`;
+        }
+      }
+
+      function buildMatrixSVG({ N = state.gridSize, highlightLayer = 'all' } = {}) {
+        const pal = PALETTES[state.palette];
+        const seed = hashString(`${state.payload}|${state.ecc}|${state.palette}|${N}`);
+        const rng = createSeededRng(seed);
+        const viewDim = 210;
+        const cellSize = viewDim / N;
+        let elements = [];
+
+        elements.push(`<rect x="0" y="0" width="${viewDim}" height="${viewDim}" fill="#FFFFFF" />`);
+
+        if (highlightLayer === 'quiet') {
+          elements.push(`<rect x="1.5" y="1.5" width="${viewDim - 3}" height="${viewDim - 3}" fill="none" stroke="#FF4D00" stroke-width="2.5" stroke-dasharray="6 4" />`);
+        }
+
+        let payloadCount = 0;
+
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const info = classifyCell(r, c, N);
+            const isDimmed = (highlightLayer !== 'all' && info.layer !== highlightLayer);
+            const opacity = isDimmed ? 0.12 : 1;
+
+            if (info.layer === 'quiet') {
+              if (highlightLayer === 'quiet') {
+                elements.push(renderPrimitiveSVG(r, c, cellSize, '#FFB300', 'squircle', 'quiet', 0.9));
+              }
+              continue;
+            }
+
+            if (info.layer === 'finder') {
+              if (info.role === 'gap') continue;
+              const fill = info.role === 'core' ? pal.colors[0] : '#161618';
+              elements.push(renderPrimitiveSVG(r, c, cellSize, fill, state.shape, 'finder', opacity, r + c));
+            } else if (info.layer === 'timing') {
+              if (info.role === 'low') continue;
+              elements.push(renderPrimitiveSVG(r, c, cellSize, '#161618', state.shape, 'timing', opacity, r + c));
+            } else if (info.layer === 'calibration') {
+              const swatchFill = pal.colors[info.swatchIdx % pal.colors.length];
+              elements.push(renderPrimitiveSVG(r, c, cellSize, swatchFill, 'squircle', 'calibration', opacity));
+            } else if (info.layer === 'payload') {
+              payloadCount++;
+              const colorIdx = Math.floor(rng() * pal.colors.length);
+              const fill = pal.colors[colorIdx];
+              elements.push(renderPrimitiveSVG(r, c, cellSize, fill, state.shape, 'payload', opacity, colorIdx));
+            }
+          }
+        }
+
+        return { markup: elements.join(''), payloadCount };
+      }
+
+      // =========================================================================
+      // 3. UI & TELEMETRY LCD SYNCHRONIZATION
+      // =========================================================================
+      const studioSvg = document.getElementById('cosmac-svg');
+      const xraySvg = document.getElementById('xray-svg');
+
+      const SHAPE_LABELS = {
+        circle: 'CIRCLE',
+        squircle: 'SQUIRCLE',
+        diamond: 'DIAMOND',
+        arc: 'QTR-ARC'
+      };
+
+      function updateAllMatrices() {
+        const studioRes = buildMatrixSVG({ N: state.gridSize, highlightLayer: 'all' });
+        studioSvg.innerHTML = studioRes.markup;
+
+        const xrayRes = buildMatrixSVG({ N: 21, highlightLayer: state.xrayLayer });
+        xraySvg.innerHTML = xrayRes.markup;
+
+        const payloadText = state.payload || ' ';
+        const byteLen = new TextEncoder().encode(payloadText).length;
+        const pal = PALETTES[state.palette];
+        const ecc = ECC_META[state.ecc];
+        const totalCells = state.gridSize * state.gridSize;
+        const rawBits = studioRes.payloadCount * pal.bpm;
+        const usableBytes = Math.max(8, Math.floor((rawBits * (1 - ecc.ratio)) / 8));
+
+        document.getElementById('byte-counter').textContent = `${byteLen} BYTES`;
+        document.getElementById('stat-capacity').textContent = `${usableBytes} B`;
+        document.getElementById('stat-bpm').textContent = `${pal.bpm}.00 b/m`;
+        document.getElementById('stat-ecc').textContent = `${ecc.pct} (${state.ecc})`;
+        document.getElementById('stat-deltae').textContent = pal.deltaE;
+        document.getElementById('stat-grid').textContent = `${totalCells} MODS`;
+        document.getElementById('oled-grid-tag').textContent = `${state.gridSize}×${state.gridSize} MATRIX`;
+        document.getElementById('plate-caption').textContent = `${pal.label} // ${SHAPE_LABELS[state.shape]}`;
+
+        const crc = hashString(`${payloadText}|${state.palette}|${state.shape}|${state.ecc}|${state.gridSize}`)
+          .toString(16)
+          .toUpperCase()
+          .padStart(8, '0');
+        document.getElementById('matrix-hash').textContent = `CRC32: 0x${crc}`;
+      }
+
+      let toastTimer;
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+        }, 2400);
+      }
+
+      function copyTextSafe(text, successMsg) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (err) {
+          showToast('SYS // CLIPBOARD UNAVAILABLE');
+        }
+        document.body.removeChild(textarea);
+      }
+
+      // =========================================================================
+      // 4. TACTILE KEYCAP & HARDWARE SWITCH INTERACTIONS
+      // =========================================================================
+      document.getElementById('payload-input').addEventListener('input', (e) => {
+        state.payload = e.target.value;
+        updateAllMatrices();
+      });
+
+      document.getElementById('randomize-btn').addEventListener('click', () => {
+        sampleIdx = (sampleIdx + 1) % SAMPLE_PAYLOADS.length;
+        state.payload = SAMPLE_PAYLOADS[sampleIdx];
+        document.getElementById('payload-input').value = state.payload;
+        updateAllMatrices();
+      });
+
+      // Bank A: Module Geometry Keycaps
+      document.querySelectorAll('.shape-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.shape-btn').forEach((b) => {
+            b.classList.remove('is-active');
+            const led = b.querySelector('.led-dot');
+            led.classList.remove('led-orange');
+            led.classList.add('led-off');
+          });
+          btn.classList.add('is-active');
+          const activeLed = btn.querySelector('.led-dot');
+          activeLed.classList.remove('led-off');
+          activeLed.classList.add('led-orange');
+          state.shape = btn.dataset.shape;
+          updateAllMatrices();
+        });
+      });
+
+      // Bank B: Chroma Bank Keycaps
+      document.querySelectorAll('.palette-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.palette-btn').forEach((b) => {
+            b.classList.remove('is-active');
+            const led = b.querySelector('.led-dot');
+            led.classList.remove('led-cobalt');
+            led.classList.add('led-off');
+          });
+          btn.classList.add('is-active');
+          const activeLed = btn.querySelector('.led-dot');
+          activeLed.classList.remove('led-off');
+          activeLed.classList.add('led-cobalt');
+          state.palette = btn.dataset.palette;
+          updateAllMatrices();
+        });
+      });
+
+      // Bank C: ECC Level Keycaps
+      document.querySelectorAll('.ecc-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.ecc-btn').forEach((b) => {
+            b.classList.remove('is-active');
+            const led = b.querySelector('.led-dot');
+            led.classList.remove('led-mint');
+            led.classList.add('led-off');
+          });
+          btn.classList.add('is-active');
+          const activeLed = btn.querySelector('.led-dot');
+          activeLed.classList.remove('led-off');
+          activeLed.classList.add('led-mint');
+          state.ecc = btn.dataset.ecc;
+          updateAllMatrices();
+        });
+      });
+
+      // Bank D: Grid Density Keycaps
+      document.querySelectorAll('.grid-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.grid-btn').forEach((b) => {
+            b.classList.remove('is-active');
+            const led = b.querySelector('.led-dot');
+            led.classList.remove('led-amber');
+            led.classList.add('led-off');
+          });
+          btn.classList.add('is-active');
+          const activeLed = btn.querySelector('.led-dot');
+          activeLed.classList.remove('led-off');
+          activeLed.classList.add('led-amber');
+          state.gridSize = Number(btn.dataset.grid);
+          updateAllMatrices();
+        });
+      });
+
+      // Export .SVG Button
+      document.getElementById('download-svg-btn').addEventListener('click', () => {
+        const serializer = new XMLSerializer();
+        const svgClone = studioSvg.cloneNode(true);
+        svgClone.setAttribute('width', '420');
+        svgClone.setAttribute('height', '420');
+        const svgSource = '<?xml version="1.0" standalone="no"?>\r\n' + serializer.serializeToString(svgClone);
+        const blob = new Blob([svgSource], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `cosmac-model04-${state.palette}-${state.shape}-${state.gridSize}.svg`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast(`SYS // EXPORTED ${state.gridSize}×${state.gridSize} .SVG PLATE`);
+      });
+
+      // Copy Spec JSON Button
+      document.getElementById('copy-json-btn').addEventListener('click', () => {
+        const pal = PALETTES[state.palette];
+        const descriptor = {
+          model: 'COSMAC-MODEL-04',
+          specification: 'REV-0.4',
+          gridDimensions: [state.gridSize, state.gridSize],
+          payload: state.payload,
+          primitiveGeometry: state.shape,
+          chromaBank: {
+            id: state.palette,
+            bitsPerModule: pal.bpm,
+            swatches: pal.colors
+          },
+          errorCorrection: {
+            algorithm: 'Reed-Solomon GF(2^8)',
+            level: state.ecc,
+            overhead: ECC_META[state.ecc].pct
+          }
+        };
+        copyTextSafe(JSON.stringify(descriptor, null, 2), 'SYS // COPIED MODEL-04 SPEC JSON');
+      });
+
+      // 5-Layer Anatomy X-Ray Console
+      const XRAY_DETAILS = {
+        all: {
+          badge: 'LAYER: 00_COMPOSITE_ALL',
+          led: 'led-orange',
+          title: 'Composite Optical Matrix',
+          desc: 'Every COSMAC matrix balances structural registration anchors with spectrally calibrated data modules. Select any hardware layer switch to isolate its cells.',
+          addr: '0x00–0x1B8',
+          alloc: '441 MODS',
+          pass: 'PASS 0→4'
+        },
+        quiet: {
+          badge: 'LAYER: 01_QUIET_ZONE',
+          led: 'led-amber',
+          title: 'Quiet-Zone Frame',
+          desc: '2-module clear outer optical margin plus 1-cell isolation buffers preventing chassis silkscreen or surrounding artwork from bleeding into finders.',
+          addr: 'PERIMETER',
+          alloc: 'BUFFER ZONE',
+          pass: 'PASS 00 // MARGIN'
+        },
+        finder: {
+          badge: 'LAYER: 02_FINDER_ANCHORS',
+          led: 'led-orange',
+          title: 'Asymmetric Finder Anchors',
+          desc: 'Three 7×7 concentric target rings (TL, TR, BL) plus a 3×3 orientation key (BR) enable sub-millisecond perspective homography recovery under steep skew.',
+          addr: '0x00–0x09B',
+          alloc: '156 MODS',
+          pass: 'PASS 01 // LOCATE'
+        },
+        calibration: {
+          badge: 'LAYER: 03_CHROMA_STRIP',
+          led: 'led-cobalt',
+          title: 'Chromatic Calibration Strip',
+          desc: 'Known primary ink swatches along Row 8 and Col 8 allow the vision decoder to solve a 3×3 color-correction matrix under warm gallery or LED lighting.',
+          addr: '0x9C–0x0A2',
+          alloc: '7 MODS',
+          pass: 'PASS 02 // AUTO-WB'
+        },
+        timing: {
+          badge: 'LAYER: 04_TIMING_CLOCKS',
+          led: 'led-mint',
+          title: 'Timing Clock Tracks',
+          desc: 'Alternating high-contrast clock pulses spanning Row 6 and Col 6 lock sub-pixel module pitch across curved enclosures and textured substrates.',
+          addr: '0xA3–0x0AC',
+          alloc: '10 MODS',
+          pass: 'PASS 03 // PITCH'
+        },
+        payload: {
+          badge: 'LAYER: 05_RS_DATA_PAYLOAD',
+          led: 'led-mint',
+          title: 'Reed-Solomon Data Payload',
+          desc: 'Gray-coded multi-channel bitstream encoding UTF-8 payload bytes interleaved with GF(2⁸) Reed-Solomon error-correction parity symbols.',
+          addr: '0xAD–0x1B8',
+          alloc: '234 MODS',
+          pass: 'PASS 04 // DECODE'
+        }
+      };
+
+      function selectXrayLayer(layerKey) {
+        state.xrayLayer = layerKey;
+        const meta = XRAY_DETAILS[layerKey];
+
+        document.querySelectorAll('.xray-btn').forEach((btn) => {
+          const isActive = btn.dataset.layer === layerKey;
+          btn.classList.toggle('is-active', isActive);
+          const led = btn.querySelector('.xray-led');
+          led.className = `xray-led w-2 h-2 rounded-full ${isActive ? meta.led : 'led-off'}`;
+        });
+
+        document.getElementById('xray-badge').innerHTML = `<span class="w-2 h-2 rounded-full ${meta.led}"></span>${meta.badge}`;
+        document.getElementById('xray-title').textContent = meta.title;
+        document.getElementById('xray-desc').textContent = meta.desc;
+        document.getElementById('xray-addr').textContent = meta.addr;
+        document.getElementById('xray-alloc').textContent = meta.alloc;
+        document.getElementById('xray-pass').textContent = meta.pass;
+
+        const xrayRes = buildMatrixSVG({ N: 21, highlightLayer: layerKey });
+        xraySvg.innerHTML = xrayRes.markup;
+      }
+
+      document.querySelectorAll('.xray-btn').forEach((btn) => {
+        btn.addEventListener('click', () => selectXrayLayer(btn.dataset.layer));
+      });
+
+      // Role-Adaptive Documentation Rack Tabs
+      const TAB_LED_COLORS = {
+        builder: 'led-orange',
+        designer: 'led-cobalt',
+        specnerd: 'led-mint'
+      };
+
+      document.querySelectorAll('.role-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const role = tab.dataset.role;
+          document.querySelectorAll('.role-tab').forEach((t) => {
+            t.classList.remove('is-active');
+            const led = t.querySelector('.tab-led');
+            led.className = 'tab-led w-2 h-2 rounded-full led-off';
+          });
+          tab.classList.add('is-active');
+          tab.querySelector('.tab-led').className = `tab-led w-2 h-2 rounded-full ${TAB_LED_COLORS[role]}`;
+
+          document.querySelectorAll('.role-panel').forEach((panel) => panel.classList.add('hidden'));
+          document.getElementById(`panel-${role}`).classList.remove('hidden');
+        });
+      });
+
+      // Copy Snippet Keycaps
+      document.querySelectorAll('.copy-snippet-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const el = document.getElementById(btn.dataset.copy);
+          if (el) {
+            copyTextSafe(el.innerText, 'SYS // COPIED SDK SNIPPET');
+          }
+        });
+      });
+
+      // Agent Design Brief Drawer Controls
+      const briefDrawer = document.getElementById('agent-brief-drawer');
+      const toggleBriefBtn = document.getElementById('toggle-brief-btn');
+      const closeBriefBtn = document.getElementById('close-brief-btn');
+      const briefLed = document.getElementById('brief-led');
+
+      function setBriefOpen(isOpen) {
+        briefDrawer.classList.toggle('hidden', !isOpen);
+        toggleBriefBtn.classList.toggle('is-active', isOpen);
+        toggleBriefBtn.setAttribute('aria-expanded', String(isOpen));
+        briefLed.className = `w-1.5 h-1.5 rounded-full ${isOpen ? 'led-orange' : 'led-off'}`;
+      }
+
+      toggleBriefBtn.addEventListener('click', () => {
+        const isCurrentlyHidden = briefDrawer.classList.contains('hidden');
+        setBriefOpen(isCurrentlyHidden);
+      });
+
+      closeBriefBtn.addEventListener('click', () => setBriefOpen(false));
+
+      document.getElementById('copy-agent-guide-btn').addEventListener('click', () => {
+        const guideEl = document.getElementById('agent-design-guide');
+        if (guideEl) {
+          copyTextSafe(guideEl.textContent.trim(), 'SYS // COPIED AGENT DESIGN BRIEF');
+        }
+      });
+
+      // Initial Synthesis
+      updateAllMatrices();
+    })();
+  </script>
+</body>
+</html>

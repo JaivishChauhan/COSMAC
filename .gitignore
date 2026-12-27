@@ -1,0 +1,7 @@
+node_modules
+dist
+.opencode/index/
+*.local
+.DS_Store
+.playwright-mcp/
+certs/

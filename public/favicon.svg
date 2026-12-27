@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <!--
+  COSMAC — Configurable Shape Multi-Color Array Code
+  Designed & Engineered by Jaivish Chauhan
+  License: Open Source (Apache-2.0 / MIT)
+-->
+    <title>COSMAC — Configurable Shape Multi-Color Array Code</title>
+  <desc>Official animated vector emblem for COSMAC, designed and engineered by Jaivish Chauhan.</desc>
+  <metadata>
+    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+             xmlns:dc="http://purl.org/dc/elements/1.1/">
+      <rdf:Description rdf:about="">
+        <dc:title>COSMAC Logo</dc:title>
+        <dc:creator>Jaivish Chauhan</dc:creator>
+        <dc:subject>COSMAC, Optical Matrix Barcode, Brand Identity</dc:subject>
+        <dc:date>2026</dc:date>
+      </rdf:Description>
+    </rdf:RDF>
+  </metadata>
+
+  <defs>
+    
+    <filter id="wheelBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="36" />
+    </filter>
+
+    <filter id="pupilBlur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="18" />
+    </filter>
+
+    
+    <mask id="ringMask">
+      <rect x="0" y="0" width="1000" height="1000" fill="black" />
+      <polygon points="500,362 620,431 620,569 500,638 380,569 380,431" fill="none" stroke="white" stroke-width="34" stroke-linejoin="round" stroke-linecap="round" />
+    </mask>
+
+    
+    <mask id="pupilMask">
+      <rect x="0" y="0" width="1000" height="1000" fill="black" />
+      <polygon points="500,432 559,466 559,534 500,568 441,534 441,466" fill="white" stroke="white" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" />
+    </mask>
+
+    
+    <radialGradient id="pupilSheen" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.52" />
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#0A021C" stop-opacity="0.22" />
+    </radialGradient>
+  </defs>
+
+  
+  <g mask="url(#ringMask)">
+    <rect x="320" y="320" width="360" height="360" fill="#4F26B8" />
+    <g filter="url(#wheelBlur)">
+      <circle cx="500" cy="340" r="85" fill="#3B28FF" />
+      <circle cx="580" cy="362" r="75" fill="#6626F4" />
+      <circle cx="638" cy="420" r="85" fill="#8E24E8" />
+      <circle cx="660" cy="500" r="75" fill="#C81DA7" />
+      <circle cx="638" cy="580" r="85" fill="#FF1766" />
+      <circle cx="580" cy="638" r="75" fill="#FF6533" />
+      <circle cx="500" cy="660" r="85" fill="#FFB300" />
+      <circle cx="420" cy="638" r="75" fill="#88C029" />
+      <circle cx="362" cy="580" r="85" fill="#11CC52" />
+      <circle cx="340" cy="500" r="75" fill="#0FB7A9" />
+      <circle cx="362" cy="420" r="85" fill="#0DA2FF" />
+      <circle cx="420" cy="362" r="75" fill="#2465FF" />
+    </g>
+  </g>
+
+  
+  <g mask="url(#pupilMask)">
+    <rect x="425" y="425" width="150" height="150" fill="#5B21B6" />
+    <g filter="url(#pupilBlur)">
+      <circle cx="500" cy="432" r="42" fill="#3B28FF" />
+      <circle cx="559" cy="466" r="42" fill="#8E24E8" />
+      <circle cx="559" cy="534" r="42" fill="#FF1766" />
+      <circle cx="500" cy="568" r="42" fill="#FFB300" />
+      <circle cx="441" cy="534" r="42" fill="#11CC52" />
+      <circle cx="441" cy="466" r="42" fill="#0DA2FF" />
+    </g>
+    <polygon points="500,432 559,466 559,534 500,568 441,534 441,466" fill="url(#pupilSheen)" />
+  </g>
+
+  
+  <g stroke-linejoin="round" stroke-linecap="round">
+    
+    
+    <polygon points="500,74 684,180 612,222 500,157 388,222 316,180" fill="#3B28FF" stroke="#3B28FF" stroke-width="16" />
+    <polygon points="500,192 581,239 500,286 419,239" fill="#27149E" stroke="#27149E" stroke-width="14" />
+
+    
+    <polygon points="131,287 286,198 286,281 186,339 186,455 131,487" fill="#0DA2FF" stroke="#0DA2FF" stroke-width="16" />
+    <polygon points="322,225 452,300 322,375" fill="#0584F2" stroke="#0584F2" stroke-width="14" />
+    <polygon points="222,360 286,323 286,417 222,454" fill="#0A4B88" stroke="#0A4B88" stroke-width="12" />
+
+    
+    <polygon points="131,513 186,545 186,661 286,719 286,802 131,713" fill="#11CC52" stroke="#11CC52" stroke-width="16" />
+    <polygon points="226,500 301,457 301,543" fill="#128044" stroke="#128044" stroke-width="12" />
+    <polygon points="222,546 286,583 286,677 222,640" fill="#145D2C" stroke="#145D2C" stroke-width="12" />
+    <polygon points="322,625 452,700 322,775" fill="#359E31" stroke="#359E31" stroke-width="14" />
+
+    
+    <polygon points="500,926 316,820 388,778 500,843 612,778 684,820" fill="#FFB300" stroke="#FFB300" stroke-width="16" />
+    <polygon points="500,714 581,761 500,808 419,761" fill="#FFC800" stroke="#FFC800" stroke-width="14" />
+
+    
+    <polygon points="869,713 714,802 714,719 814,661 814,545 869,513" fill="#FF1766" stroke="#FF1766" stroke-width="16" />
+    <polygon points="678,625 548,700 678,775" fill="#FF6200" stroke="#FF6200" stroke-width="14" />
+    <polygon points="778,546 714,583 714,677 778,640" fill="#B80C46" stroke="#B80C46" stroke-width="12" />
+    <polygon points="774,500 699,457 699,543" fill="#F70D4E" stroke="#F70D4E" stroke-width="12" />
+
+    
+    <polygon points="869,287 869,487 814,455 814,339 714,281 714,198" fill="#8E24E8" stroke="#8E24E8" stroke-width="16" />
+    <polygon points="778,360 714,323 714,417 778,454" fill="#4A0E78" stroke="#4A0E78" stroke-width="12" />
+    <polygon points="678,225 548,300 678,375" fill="#6814B8" stroke="#6814B8" stroke-width="14" />
+
+  </g>
+</svg>
