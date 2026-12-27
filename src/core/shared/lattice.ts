@@ -1,6 +1,6 @@
 import { getSpatialPermutation } from '@/core/shared/prng';
 import { rsDecodeBlock, rsEncodeBlock } from '@/core/shared/rs-codec';
-import { clusterPaletteFromSamples } from '@/core/shared/canonical-palette';
+import { clusterPaletteVariants, sortPaletteHexCanonical } from '@/core/shared/canonical-palette';
 import { compressPayload, decompressPayload } from './compress';
 
 /**
@@ -757,9 +757,11 @@ export function getLatticePalette(
   colours: LatticeColours,
   preset: LatticePalettePresetId = 'classic',
   customPalette?: readonly string[],
+  preservePaletteOrder = false,
 ): readonly string[] {
   if (customPalette && customPalette.length === colours) {
-    return uniqueCustomPalette(customPalette);
+    const validated = uniqueCustomPalette(customPalette);
+    return preservePaletteOrder ? validated : sortPaletteHexCanonical(validated);
   }
   return LATTICE_PALETTE_PRESETS[preset]?.[colours] ?? LATTICE_PALETTES[colours];
 }
@@ -786,6 +788,8 @@ export const MAGIC_DUAL = 0xa9;
 export const MAGIC_COMPRESSED_DUAL = 0xaa;
 export const MAGIC_INTERSTITIAL = 0xab;
 export const MAGIC_MAX = 0xae;
+export const MAGIC_SELF_CAL = 0xb0;
+export const MAGIC_SELF_CAL_MAX = 0xb7;
 export const HEADER_BYTES = 8;
 
 export function dualPipFill(hexColor: string): string {
@@ -1359,8 +1363,11 @@ export function latticeCapacity(
   ecLevel: LatticeEcLevel,
   /** Cells that carry data. A shaped field drops the rest, so capacity follows it. */
   cells = rows * cols,
+  /** Leading in-grid reference cells reserved for self-calibrating palettes. */
+  reserveCells = 0,
 ): number {
-  const byteCap = Math.floor((cells * bits) / 8);
+  const usableCells = Math.max(0, cells - reserveCells);
+  const byteCap = Math.floor((usableCells * bits) / 8);
   const ecBytes = EC_BYTES[ecLevel];
   const maxDataPerBlock = MAX_RS_BLOCK - ecBytes;
   const minBlocks = Math.max(1, Math.ceil(byteCap / MAX_RS_BLOCK));
@@ -1486,26 +1493,48 @@ export function encodeLatticePayload(options: {
   readonly mask?: Uint8Array;
   readonly dualChannel?: boolean;
   readonly extraCells?: number;
+  /**
+   * Prepends the K palette reference cells (`0..K-1`, with pip bit 0 for
+   * dual-channel) directly in front of the header and uses `MAGIC_SELF_CAL`
+   * (`0xb0..0xb7`) so any decoder samples exact colours straight off the grid.
+   */
+  readonly selfCalibrate?: boolean;
 }): LatticePayload {
-  const { text, items, bits, ecLevel, version, rows, cols, mask, dualChannel = false, extraCells = 0 } = options;
+  const {
+    text,
+    items,
+    bits,
+    ecLevel,
+    colours,
+    version,
+    rows,
+    cols,
+    mask,
+    dualChannel = false,
+    extraCells = 0,
+    selfCalibrate = false,
+  } = options;
   if (typeof text !== 'string') throw new TypeError('text: expected a string');
   const rawPayload = items ? packItems(items) : new TextEncoder().encode(text);
   const { data: payload, compressed } = compressPayload(rawPayload);
   const multi = items !== undefined;
   const totalBits = bits + (dualChannel ? 1 : 0);
   const totalStates = 1 << totalBits;
+  const refCells = selfCalibrate ? colours : 0;
   const ecBytes = EC_BYTES[ecLevel];
   const layout = rsBlockLayout(HEADER_BYTES + payload.length, ecBytes);
   const mainCount = mask ? mask.reduce((sum, bit) => sum + (bit ? 1 : 0), 0) : rows * cols;
   const cellCount = mainCount + extraCells;
-  if (Math.ceil((layout.totalBytes * 8) / totalBits) > cellCount) {
+  const dataCellCount = cellCount - refCells;
+  if (dataCellCount < 0 || Math.ceil((layout.totalBytes * 8) / totalBits) > dataCellCount) {
     throw new RangeError(`payload ${payload.length} byte(s) does not fit ${rows}x${cols} cells`);
   }
 
   const crc = crc16(payload);
   const header = new Uint8Array(HEADER_BYTES);
+  const magicBase = selfCalibrate ? MAGIC_SELF_CAL : MAGIC;
   header[0] =
-    MAGIC + (compressed ? 1 : 0) + (dualChannel ? 2 : 0) + (extraCells > 0 ? 4 : 0);
+    magicBase + (compressed ? 1 : 0) + (dualChannel ? 2 : 0) + (extraCells > 0 ? 4 : 0);
   // 0 marks a grid outside the version table; rows/cols carry the real geometry.
   // 2- and 16-colour symbols live in the two high version bits old encoders left at zero.
   const wide = bits === 1 ? 1 : bits === 4 ? 2 : 0;
@@ -1536,10 +1565,20 @@ export function encodeLatticePayload(options: {
     dataOffset += k;
     cwOffset += block.length;
   }
-  const packed = bytesToSymbols(codeword, totalBits, cellCount);
-  const filler = getSpatialPermutation(cellCount);
-  for (let i = Math.ceil((codeword.length * 8) / totalBits); i < cellCount; i++) {
-    packed[i] = filler[i] % totalStates;
+  const dataPacked = bytesToSymbols(codeword, totalBits, dataCellCount);
+  const filler = getSpatialPermutation(dataCellCount);
+  for (let i = Math.ceil((codeword.length * 8) / totalBits); i < dataCellCount; i++) {
+    dataPacked[i] = filler[i] % totalStates;
+  }
+  let packed: Uint8Array;
+  if (selfCalibrate) {
+    packed = new Uint8Array(cellCount);
+    for (let c = 0; c < colours; c++) {
+      packed[c] = dualChannel ? (c << 1) | 0 : c;
+    }
+    packed.set(dataPacked, colours);
+  } else {
+    packed = dataPacked;
   }
   const mainPacked = packed.subarray(0, mainCount);
   const extraSymbols = extraCells > 0 ? packed.subarray(mainCount) : undefined;
@@ -1565,13 +1604,16 @@ export interface LatticeHeader {
   readonly compressed: boolean;
   readonly dualChannel: boolean;
   readonly interstitial: boolean;
+  readonly selfCalibrating?: boolean;
 }
 
 export function parseLatticeHeader(bytes: Uint8Array): LatticeHeader | null {
-  if (bytes.length < HEADER_BYTES || bytes[0] < MAGIC || bytes[0] > MAGIC_MAX) {
-    return null;
-  }
-  const magicFlags = bytes[0] - MAGIC;
+  if (bytes.length < HEADER_BYTES) return null;
+  const magicByte = bytes[0];
+  const isLegacy = magicByte >= MAGIC && magicByte <= MAGIC_MAX;
+  const isSelfCal = magicByte >= MAGIC_SELF_CAL && magicByte <= MAGIC_SELF_CAL_MAX;
+  if (!isLegacy && !isSelfCal) return null;
+  const magicFlags = magicByte - (isSelfCal ? MAGIC_SELF_CAL : MAGIC);
   const flags = bytes[1];
   const wide = (flags >> 5) & 0x03;
   if (wide === 3) return null;
@@ -1587,6 +1629,7 @@ export function parseLatticeHeader(bytes: Uint8Array): LatticeHeader | null {
     compressed: (magicFlags & 1) !== 0,
     dualChannel: (magicFlags & 2) !== 0,
     interstitial: (magicFlags & 4) !== 0,
+    selfCalibrating: isSelfCal,
   };
 }
 
@@ -1902,12 +1945,16 @@ export function withBlindPaletteFallback<T>(run: () => T): T {
   }
 }
 
+export function isBlindPaletteActive(): boolean {
+  return blindPaletteFallback && !overrideOnly && !isFastScanActive();
+}
+
 /**
  * A wrong candidate grid always fails `decodeLattice` at its header checks, so
  * grade only the header cells before classifying the whole grid. This keeps a
  * miss cheap when the decoder is trying the wrong lattice geometry.
  */
-export const MAX_HEADER_CELLS = HEADER_BYTES * 8;
+export const MAX_HEADER_CELLS = HEADER_BYTES * 8 + 16;
 
 const headerSymScratch = new Uint8Array(MAX_HEADER_CELLS);
 
@@ -1916,29 +1963,59 @@ function headerMatches(
   bits: number,
   rows: number,
   cols: number,
+  requireSelfCal = false,
 ): boolean {
   const cellCount = Math.ceil((HEADER_BYTES * 8) / bits);
   for (let i = 0; i < cellCount; i++) headerSymScratch[i] = classify(i);
   const header = parseLatticeHeader(symbolsToBytes(headerSymScratch, bits, HEADER_BYTES));
   return (
     header !== null &&
+    (!requireSelfCal || header.selfCalibrating === true) &&
     header.bits + (header.dualChannel ? 1 : 0) === bits &&
     header.rows === rows &&
     header.cols === cols
   );
 }
 
+function readSelfCalPalette(samples: Float32Array, count: number): (readonly [number, number, number])[] {
+  const palette: (readonly [number, number, number])[] = new Array(count);
+  for (let i = 0; i < count; i++) {
+    const off = i * 3;
+    palette[i] = [samples[off], samples[off + 1], samples[off + 2]];
+  }
+  return palette;
+}
+
 /**
  * Checks whether any active palette candidate produces a matching header from
  * just the leading header cells so wrong grids/geometries avoid full sampling.
+ * Tries self-calibrating `0..K-1` reference cells first (`< 0.1ms`, zero presets).
  */
 export function headerMatchesAnyCandidate(
   headerSamples: Float32Array,
   rows: number,
   cols: number,
 ): boolean {
+  if (isBlindPaletteActive()) return true;
   const sampleCount = (headerSamples.length / 3) | 0;
   if (sampleCount === 0) return false;
+  for (const bits of LATTICE_BITS_ORDER) {
+    const refCount = coloursForBits(bits);
+    const needed = refCount + Math.ceil((HEADER_BYTES * 8) / bits);
+    if (sampleCount < needed) continue;
+    const palette = readSelfCalPalette(headerSamples, refCount);
+    const matched = headerMatches(
+      (i) => {
+        const off = (refCount + i) * 3;
+        return nearestPaletteIndex(headerSamples[off], headerSamples[off + 1], headerSamples[off + 2], palette);
+      },
+      bits,
+      rows,
+      cols,
+      true,
+    );
+    if (matched) return true;
+  }
   const candidates = buildPaletteCandidates();
   for (const { bits, palette } of candidates) {
     const needed = Math.ceil((HEADER_BYTES * 8) / bits);
@@ -1959,7 +2036,8 @@ export function headerMatchesAnyCandidate(
 
 /**
  * Dual-channel counterpart to `headerMatchesAnyCandidate`. Only the leading
- * `ceil(64 / (bits + 1))` cells need ring+pip sampling to reject a miss.
+ * `ceil(64 / (bits + 1))` cells (plus `K` reference cells for self-calibrating
+ * symbols) need ring+pip sampling to reject a miss.
  */
 export function headerMatchesAnyDualCandidate(
   headerRing: Float32Array,
@@ -1967,8 +2045,32 @@ export function headerMatchesAnyDualCandidate(
   rows: number,
   cols: number,
 ): boolean {
+  if (isBlindPaletteActive()) return true;
   const sampleCount = headerCenterLuma.length;
   if (sampleCount === 0) return false;
+  for (const bits of LATTICE_BITS_ORDER) {
+    const refCount = coloursForBits(bits);
+    const totalBits = bits + 1;
+    const needed = refCount + Math.ceil((HEADER_BYTES * 8) / totalBits);
+    if (sampleCount < needed) continue;
+    const palette = readSelfCalPalette(headerRing, refCount);
+    const matched = headerMatches(
+      (i) => {
+        const cell = refCount + i;
+        const off = cell * 3;
+        const r = headerRing[off];
+        const g = headerRing[off + 1];
+        const b = headerRing[off + 2];
+        const pip = Math.abs(headerCenterLuma[cell] - luma(r, g, b)) > 55 ? 1 : 0;
+        return (nearestPaletteIndex(r, g, b, palette) << 1) | pip;
+      },
+      totalBits,
+      rows,
+      cols,
+      true,
+    );
+    if (matched) return true;
+  }
   const candidates = buildPaletteCandidates();
   for (const { bits, palette } of candidates) {
     const totalBits = bits + 1;
@@ -2085,6 +2187,48 @@ export function decodeSamples(
   };
 
   let last: LatticeOutcome = { ok: false, reason: 'no decode' };
+  // Fast self-calibrating path (MAGIC_SELF_CAL 0xb0..0xb7): cells 0..K-1 hold
+  // the exact palette in slot order, so any custom palette/lighting decodes in
+  // one pass with zero preset lookup or clustering.
+  const totalSamples = (samples.length / 3) | 0;
+  for (const bits of LATTICE_BITS_ORDER) {
+    const refCount = coloursForBits(bits);
+    const headerCells = Math.ceil((HEADER_BYTES * 8) / bits);
+    if (totalSamples < refCount + headerCells) continue;
+    const palette = readSelfCalPalette(samples, refCount);
+    const classifyFast = (index: number) => {
+      const off = (refCount + index) * 3;
+      return nearestPaletteIndex(samples[off], samples[off + 1], samples[off + 2], palette);
+    };
+    if (!headerMatches(classifyFast, bits, rows, cols, true)) continue;
+    const dataCount = totalSamples - refCount;
+    const symbols = new Uint8Array(dataCount);
+    const alternatives = new Uint8Array(dataCount);
+    const margins = new Float32Array(dataCount);
+    for (let i = 0; i < dataCount; i++) {
+      const off = (refCount + i) * 3;
+      const m = nearestPaletteMatch(samples[off], samples[off + 1], samples[off + 2], palette);
+      symbols[i] = m.index;
+      alternatives[i] = m.second;
+      margins[i] = m.margin;
+    }
+    const selfCalOutcome = decodeLattice(symbols, bits, rows, cols, { alternatives, margins });
+    if (selfCalOutcome.ok) return selfCalOutcome;
+    last = selfCalOutcome;
+  }
+  // During blind fallback, preset/grey/tone/adaptive passes already missed on
+  // the same frame — jump straight to clustered variants to avoid double work.
+  if (isBlindPaletteActive()) {
+    for (const bits of LATTICE_BITS_ORDER) {
+      const variants = clusterPaletteVariants(samples, coloursForBits(bits));
+      for (const clustered of variants) {
+        const outcome = decodeDirect(clustered, bits);
+        if (outcome?.ok) return outcome;
+        if (outcome) last = outcome;
+      }
+    }
+    return last;
+  }
   for (const { bits, palette } of candidates) {
     const direct = decodeDirect(palette, bits);
     if (direct?.ok) return direct;
@@ -2125,15 +2269,6 @@ export function decodeSamples(
     const adaptive = decodeLattice(adaptiveClassifySymbols(samples, bits), bits, rows, cols);
     if (adaptive.ok) return adaptive;
     last = adaptive;
-  }
-  if (blindPaletteFallback && !overrideOnly && !isFastScanActive()) {
-    for (const bits of LATTICE_BITS_ORDER) {
-      const clustered = clusterPaletteFromSamples(samples, coloursForBits(bits));
-      if (!clustered) continue;
-      const outcome = decodeDirect(clustered, bits);
-      if (outcome?.ok) return outcome;
-      if (outcome) last = outcome;
-    }
   }
   return last;
 }
@@ -2293,6 +2428,63 @@ export function decodeDualSamples(
     return out;
   };
   let last: LatticeOutcome = { ok: false, reason: 'no dual decode' };
+  // Fast self-calibrating dual-channel path (MAGIC_SELF_CAL 0xb0..0xb7).
+  for (const bits of LATTICE_BITS_ORDER) {
+    const refCount = coloursForBits(bits);
+    const totalBits = bits + 1;
+    const headerCells = Math.ceil((HEADER_BYTES * 8) / totalBits);
+    if (count < refCount + headerCells) continue;
+    ensurePips(refCount + headerCells);
+    const palette = readSelfCalPalette(ringSamples, refCount);
+    const classifyFast = (index: number) => {
+      const cell = refCount + index;
+      const off = cell * 3;
+      return (nearestPaletteIndex(ringSamples[off], ringSamples[off + 1], ringSamples[off + 2], palette) << 1) | pipBits[cell];
+    };
+    if (!headerMatches(classifyFast, totalBits, rows, cols, true)) continue;
+    ensurePips(count);
+    const dataCount = count - refCount;
+    const symbols = new Uint8Array(dataCount);
+    const alternatives = new Uint8Array(dataCount);
+    const margins = new Float32Array(dataCount);
+    for (let i = 0; i < dataCount; i++) {
+      const cell = refCount + i;
+      const off = cell * 3;
+      const match = nearestPaletteMatch(ringSamples[off], ringSamples[off + 1], ringSamples[off + 2], palette);
+      const pip = pipBits[cell];
+      const pipMargin = Math.abs(Math.abs(centerLumas[cell] - ringLumas[cell]) - 55);
+      const colourMargin = match.margin / 625;
+      symbols[i] = (match.index << 1) | pip;
+      alternatives[i] =
+        colourMargin <= pipMargin
+          ? (match.second << 1) | pip
+          : (match.index << 1) | (pip ^ 1);
+      margins[i] = Math.min(colourMargin, pipMargin);
+    }
+    const selfCalOutcome = decodeLattice(symbols, totalBits, rows, cols, { alternatives, margins });
+    if (selfCalOutcome.ok) return selfCalOutcome;
+    last = selfCalOutcome;
+  }
+  if (isBlindPaletteActive()) {
+    for (const bits of LATTICE_BITS_ORDER) {
+      const variants = clusterPaletteVariants(ringSamples, coloursForBits(bits));
+      const totalBits = bits + 1;
+      ensurePips(Math.ceil((HEADER_BYTES * 8) / totalBits));
+      for (const clustered of variants) {
+        const classifyColour = (index: number) => {
+          const off = index * 3;
+          return nearestPaletteIndex(ringSamples[off], ringSamples[off + 1], ringSamples[off + 2], clustered);
+        };
+        if (!headerMatches((i) => (classifyColour(i) << 1) | pipBits[i], totalBits, rows, cols)) continue;
+        const colourSyms = new Uint8Array(count);
+        for (let i = 0; i < count; i++) colourSyms[i] = classifyColour(i);
+        const outcome = decodeLattice(combine(colourSyms), totalBits, rows, cols);
+        if (outcome.ok) return outcome;
+        if (outcome) last = outcome;
+      }
+    }
+    return last;
+  }
   const decodeDirect = (
     palette: readonly (readonly [number, number, number])[],
     bits: LatticeBits,
@@ -2371,24 +2563,6 @@ export function decodeDualSamples(
     const adaptive = decodeLattice(combine(adaptiveClassifySymbols(ringSamples, bits)), bits + 1, rows, cols);
     if (adaptive.ok) return adaptive;
     last = adaptive;
-  }
-  if (blindPaletteFallback && !overrideOnly && !isFastScanActive()) {
-    for (const bits of LATTICE_BITS_ORDER) {
-      const clustered = clusterPaletteFromSamples(ringSamples, coloursForBits(bits));
-      if (!clustered) continue;
-      const totalBits = bits + 1;
-      ensurePips(Math.ceil((HEADER_BYTES * 8) / totalBits));
-      const classifyColour = (index: number) => {
-        const off = index * 3;
-        return nearestPaletteIndex(ringSamples[off], ringSamples[off + 1], ringSamples[off + 2], clustered);
-      };
-      if (!headerMatches((i) => (classifyColour(i) << 1) | pipBits[i], totalBits, rows, cols)) continue;
-      const colourSyms = new Uint8Array(count);
-      for (let i = 0; i < count; i++) colourSyms[i] = classifyColour(i);
-      const outcome = decodeLattice(combine(colourSyms), totalBits, rows, cols);
-      if (outcome.ok) return outcome;
-      if (outcome) last = outcome;
-    }
   }
   return last;
 }
@@ -5274,13 +5448,22 @@ function shapedContourPass(
               1,
               eb > 0 ? 1 / Math.sqrt(eb) : Math.max(...ringArcs.map((a) => Math.abs(a.cy - cCy))),
             );
+            // Exclude interior dark data cells (e.g. 2-colour dot/cross circles)
+            // using the ellipse already fitted from the 12 outer corner arcs.
+            const rawTickRadii = ringTicks.map((t) =>
+              Math.hypot((t.cx - cCx) / cRx, (t.cy - cCy) / cRy),
+            );
+            const outerRingTicks = ringTicks.filter(
+              (_, i) => rawTickRadii[i] >= 0.95 && rawTickRadii[i] <= 1.05,
+            );
+            const radiusFilteredTicks = outerRingTicks.length >= 4 ? outerRingTicks : ringTicks;
             // Filter by area consistency first so larger perimeter data cells
             // cannot skew the ring radius, tick thickness, or MAD estimate.
-            const rawTickArea = median(ringTicks.map((t) => t.count));
-            const areaMatchedTicks = ringTicks.filter(
+            const rawTickArea = median(radiusFilteredTicks.map((t) => t.count));
+            const areaMatchedTicks = radiusFilteredTicks.filter(
               (t) => t.count >= rawTickArea * 0.45 && t.count <= rawTickArea * 1.45,
             );
-            const tickPool = areaMatchedTicks.length >= 4 ? areaMatchedTicks : ringTicks;
+            const tickPool = areaMatchedTicks.length >= 4 ? areaMatchedTicks : radiusFilteredTicks;
             const tickRadii = tickPool.map((t) => Math.hypot((t.cx - cCx) / cRx, (t.cy - cCy) / cRy));
             const medTickR = median(tickRadii);
             const medTickThick = median(

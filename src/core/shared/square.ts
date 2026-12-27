@@ -173,13 +173,14 @@ function chooseSquareGrid(
   interstitial = false,
   minRows = 2,
   minCols = 4,
+  reserveCells = 0,
 ): SquareVersion {
   const maxGridCells = squareTotalCells(80, 128, field, interstitial);
   const targetCells = Math.min(minCells, maxGridCells);
   const best = fitSquareGrid(
     (rows, cols) => {
       const cells = squareTotalCells(rows, cols, field, interstitial);
-      return cells >= targetCells && latticeCapacity(rows, cols, bits, ecLevel, cells) >= payloadBytes;
+      return cells >= targetCells && latticeCapacity(rows, cols, bits, ecLevel, cells, reserveCells) >= payloadBytes;
     },
     (rows, cols) => {
       if (field !== 'rect') return cols / rows;
@@ -201,6 +202,7 @@ export function encodeSquareBarcode(
     shape?: BarcodeShape;
     palettePreset?: LatticePalettePresetId;
     customPalette?: readonly string[];
+    preservePaletteOrder?: boolean;
     field?: LatticeField;
     cellScale?: number;
     dualChannel?: boolean;
@@ -213,6 +215,8 @@ export function encodeSquareBarcode(
   const colours: SquareColours = resolveColours(options.colours);
   const bits: LatticeBits = bitsForColours(colours);
   const dualChannel = Boolean(options.dualChannel);
+  const selfCalibrate = Boolean(options.customPalette && !options.preservePaletteOrder);
+  const reserveCells = selfCalibrate ? colours : 0;
   const field: LatticeField = options.field ?? 'rect';
   const interstitial = Boolean(options.interstitial);
   const capBits = bits + (dualChannel ? 1 : 0);
@@ -237,7 +241,7 @@ export function encodeSquareBarcode(
       throw new RangeError(`cols must be an integer between 2 and 128 (got ${options.cols})`);
     }
     const cells = squareTotalCells(rows, cols, field, interstitial);
-    if (latticeCapacity(rows, cols, capBits, ecLevel, cells) < payloadBytes) {
+    if (latticeCapacity(rows, cols, capBits, ecLevel, cells, reserveCells) < payloadBytes) {
       throw new RangeError(`payload ${payloadBytes} byte(s) does not fit square ${rows}×${cols}`);
     }
     chosen = { version: 0, rows, cols };
@@ -249,19 +253,19 @@ export function encodeSquareBarcode(
 
     const trySelect = (bitsForFit: number): SquareVersion | undefined => {
       if (naturalAspect === 1 && options.version === undefined) {
-        return chooseSquareGrid(payloadBytes, bitsForFit, ecLevel, field, 1, 0, interstitial);
+        return chooseSquareGrid(payloadBytes, bitsForFit, ecLevel, field, 1, 0, interstitial, 2, 4, reserveCells);
       }
       const candidates = options.version
         ? SQUARE_VERSIONS.filter((v) => v.version === options.version)
         : SQUARE_VERSIONS;
       for (const version of candidates) {
         const cells = squareTotalCells(version.rows, version.cols, field, interstitial);
-        if (latticeCapacity(version.rows, version.cols, bitsForFit, ecLevel, cells) >= payloadBytes) {
+        if (latticeCapacity(version.rows, version.cols, bitsForFit, ecLevel, cells, reserveCells) >= payloadBytes) {
           return version;
         }
       }
       if (options.version === undefined) {
-        return chooseSquareGrid(payloadBytes, bitsForFit, ecLevel, field, RECT_ASPECT, 0, interstitial);
+        return chooseSquareGrid(payloadBytes, bitsForFit, ecLevel, field, RECT_ASPECT, 0, interstitial, 2, 4, reserveCells);
       }
       return undefined;
     };
@@ -298,6 +302,7 @@ export function encodeSquareBarcode(
           interstitial,
           chosen.rows,
           chosen.cols,
+          reserveCells,
         );
       }
     }
@@ -316,6 +321,7 @@ export function encodeSquareBarcode(
     mask,
     dualChannel,
     extraCells,
+    selfCalibrate,
   });
 
   return {
@@ -326,7 +332,7 @@ export function encodeSquareBarcode(
     bits,
     ecLevel,
     field,
-    palette: getLatticePalette(colours, options.palettePreset, options.customPalette),
+    palette: getLatticePalette(colours, options.palettePreset, options.customPalette, options.preservePaletteOrder),
     symbols: payload.symbols,
     extraSymbols: payload.extraSymbols,
     payloadBytes: payload.payloadBytes,

@@ -59,12 +59,7 @@ function attempt(
         rgba,
         () => {
           if (palette || !fallbackPalettes?.length) {
-            const hit = withPaletteOverride(palette, runDecoders);
-            if (hit) return hit;
-            if (!fastPass && allowBlindPalette) {
-              return withBlindPaletteFallback(runDecoders);
-            }
-            return null;
+            return withPaletteOverride(palette, runDecoders);
           }
           // Try the default fallback palette (cmyk) before classic so default
           // Studio exports skip an extra full-geometry miss pass.
@@ -72,10 +67,6 @@ function attempt(
           if (firstFallback) return firstFallback;
           const classic = withPaletteOverride(undefined, runDecoders);
           if (classic) return classic;
-          if (!fastPass && allowBlindPalette) {
-            const blind = withBlindPaletteFallback(runDecoders);
-            if (blind) return blind;
-          }
           for (let i = 1; i < fallbackPalettes.length; i++) {
             const hit = withPaletteOverride(fallbackPalettes[i], runDecoders, true);
             if (hit) return hit;
@@ -87,6 +78,17 @@ function attempt(
     // Stage 1: coarse locator + header-first direct decode across all geometries and palettes.
     const fastHit = runWithFallbacks(true);
     if (fastHit || fastOnly) return fastHit;
+    // Stage 1.5: blind canonical k-means++ recovery (~3ms) before expensive
+    // Stage 2 full-res preset/adaptive/grey/tone retries (~2.3s on a miss).
+    // Only run when fallbackPalettes are supplied so strict default scans stay strict.
+    if (allowBlindPalette && fallbackPalettes?.length) {
+      const blindHit = withFrameCache(
+        rgba,
+        () => withBlindPaletteFallback(runDecoders),
+        false,
+      );
+      if (blindHit) return blindHit;
+    }
     // Stage 2: exact full-res fallback (strict/contrast ink, adaptive/grey/tone, frameless retries).
     return runWithFallbacks(false);
   });

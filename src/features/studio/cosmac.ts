@@ -24,6 +24,7 @@ import {
   extractPaletteFromPng,
   extractPaletteFromSvg,
 } from "@/core/shared/palette-meta";
+import { sortPaletteHexCanonical } from "@/core/shared/canonical-palette";
 import {
   EC_BYTES,
   EC_LEVELS,
@@ -606,7 +607,8 @@ export function encodeSymbolOutcome(config: SymbolConfig): SymbolOutcome {
 export function encodedPaletteFor(
   config: Pick<SymbolConfig, "colours" | "palettePreset" | "customPalette">,
 ): readonly string[] {
-  return paletteFor(config);
+  const resolved = paletteFor(config);
+  return config.customPalette?.length ? sortPaletteHexCanonical(resolved) : resolved;
 }
 
 export function encodeSymbol(config: SymbolConfig): SymbolResult {
@@ -715,6 +717,7 @@ export function encodeSymbol(config: SymbolConfig): SymbolResult {
       version: customGrid ? undefined : config.version,
       palettePreset: presetForCodec,
       customPalette,
+      preservePaletteOrder: !hasUserCustomPalette,
       cellScale: requestedScale,
       dualChannel,
       ...customGrid,
@@ -727,7 +730,7 @@ export function encodeSymbol(config: SymbolConfig): SymbolResult {
     return {
       svg: embedPaletteInSvg(
         renderTriangleBarcodeSvg(code, { ...baseStyle, cellScale: 1 }),
-        exportedPalette,
+        code.palette,
       ),
       cells: "triangle",
       rows: code.rows,
@@ -749,6 +752,7 @@ export function encodeSymbol(config: SymbolConfig): SymbolResult {
       version: customGrid ? undefined : config.version,
       palettePreset: presetForCodec,
       customPalette,
+      preservePaletteOrder: !hasUserCustomPalette,
       cellScale: requestedScale,
       dualChannel,
       ...customGrid,
@@ -758,7 +762,7 @@ export function encodeSymbol(config: SymbolConfig): SymbolResult {
     return {
       svg: embedPaletteInSvg(
         renderHexBarcodeSvg(code, { ...baseStyle, cellScale: 1 }),
-        exportedPalette,
+        code.palette,
       ),
       cells: "hex",
       rows: code.rows,
@@ -787,6 +791,7 @@ export function encodeSymbol(config: SymbolConfig): SymbolResult {
     version: customGrid ? undefined : config.version,
     palettePreset: presetForCodec,
     customPalette,
+    preservePaletteOrder: !hasUserCustomPalette,
     cellScale: requestedScale,
     dualChannel,
     interstitial,
@@ -797,7 +802,7 @@ export function encodeSymbol(config: SymbolConfig): SymbolResult {
   return {
     svg: embedPaletteInSvg(
       renderSquareBarcodeSvg(code, { ...baseStyle, cellScale: 1, cellShape }),
-      exportedPalette,
+      code.palette,
     ),
     cells: "square",
     rows: code.rows,

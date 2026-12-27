@@ -166,6 +166,7 @@ export function encodeHexBarcode(
     shape?: BarcodeShape;
     palettePreset?: LatticePalettePresetId;
     customPalette?: readonly string[];
+    preservePaletteOrder?: boolean;
     field?: HexField;
     cellScale?: number;
     dualChannel?: boolean;
@@ -177,6 +178,8 @@ export function encodeHexBarcode(
   const colours: HexColours = resolveColours(options.colours);
   const bits: LatticeBits = bitsForColours(colours);
   const dualChannel = Boolean(options.dualChannel);
+  const selfCalibrate = Boolean(options.customPalette && !options.preservePaletteOrder);
+  const reserveCells = selfCalibrate ? colours : 0;
   const capBits = bits + (dualChannel ? 1 : 0);
   // Auto-sized grids ignore the dual bit: it adds capacity to the same grid
   // instead of shrinking the symbol below the single-channel one.
@@ -200,7 +203,7 @@ export function encodeHexBarcode(
       throw new RangeError(`cols must be an integer between 2 and 128 (got ${options.cols})`);
     }
     const cells = hexFieldCells(rows, cols, field);
-    if (latticeCapacity(rows, cols, capBits, ecLevel, cells) < payloadBytes) {
+    if (latticeCapacity(rows, cols, capBits, ecLevel, cells, reserveCells) < payloadBytes) {
       throw new RangeError(`payload ${payloadBytes} byte(s) does not fit hex ${rows}×${cols}`);
     }
     chosen = { version: 0, rows, cols };
@@ -212,19 +215,19 @@ export function encodeHexBarcode(
 
     const trySelect = (bitsForFit: number): HexVersion | undefined => {
       if (naturalAspect === 1 && options.version === undefined) {
-        return chooseSquareVersion(payloadBytes, bitsForFit, ecLevel, field, 1);
+        return chooseSquareVersion(payloadBytes, bitsForFit, ecLevel, field, 1, 0, 2, 4, reserveCells);
       }
       const candidates = options.version
         ? HEX_VERSIONS.filter((v) => v.version === options.version)
         : HEX_VERSIONS;
       for (const version of candidates) {
         const cells = hexFieldCells(version.rows, version.cols, field);
-        if (latticeCapacity(version.rows, version.cols, bitsForFit, ecLevel, cells) >= payloadBytes) {
+        if (latticeCapacity(version.rows, version.cols, bitsForFit, ecLevel, cells, reserveCells) >= payloadBytes) {
           return version;
         }
       }
       if (options.version === undefined) {
-        return chooseSquareVersion(payloadBytes, bitsForFit, ecLevel, field, RECT_ASPECT);
+        return chooseSquareVersion(payloadBytes, bitsForFit, ecLevel, field, RECT_ASPECT, 0, 2, 4, reserveCells);
       }
       return undefined;
     };
@@ -260,6 +263,7 @@ export function encodeHexBarcode(
           targetCells,
           chosen.rows,
           chosen.cols,
+          reserveCells,
         );
       }
     }
@@ -275,6 +279,7 @@ export function encodeHexBarcode(
     cols: chosen.cols,
     mask: hexFieldMask(chosen.rows, chosen.cols, field),
     dualChannel,
+    selfCalibrate,
   });
 
   return {
@@ -286,7 +291,7 @@ export function encodeHexBarcode(
     ecLevel,
     field,
     dualChannel,
-    palette: getLatticePalette(colours, options.palettePreset, options.customPalette),
+    palette: getLatticePalette(colours, options.palettePreset, options.customPalette, options.preservePaletteOrder),
     symbols: payload.symbols,
     payloadBytes: payload.payloadBytes,
   };
@@ -301,13 +306,14 @@ function chooseSquareVersion(
   minCells = 0,
   minRows = 2,
   minCols = 4,
+  reserveCells = 0,
 ): HexVersion {
   const maxGridCells = hexFieldCells(128, 128, field);
   const targetCells = Math.min(minCells, maxGridCells);
   const grid = fitSquareGrid(
     (rows, cols) => {
       const cells = hexFieldCells(rows, cols, field);
-      return cells >= targetCells && latticeCapacity(rows, cols, bits, ecLevel, cells) >= payloadBytes;
+      return cells >= targetCells && latticeCapacity(rows, cols, bits, ecLevel, cells, reserveCells) >= payloadBytes;
     },
     (rows, cols) => {
       if (field !== 'rect') {
@@ -531,6 +537,7 @@ export function encodeStackedHexBarcode(
     ecLevel?: HexEcLevel;
     palettePreset?: LatticePalettePresetId;
     customPalette?: readonly string[];
+    preservePaletteOrder?: boolean;
   } = {},
 ): StackedHexBarcode {
   if (items.length < 1 || items.length > MAX_HEX_BANDS) {
@@ -570,7 +577,7 @@ export function encodeStackedHexBarcode(
       bits,
       ecLevel,
       field: 'rect',
-      palette: getLatticePalette(colours, options.palettePreset, options.customPalette),
+      palette: getLatticePalette(colours, options.palettePreset, options.customPalette, options.preservePaletteOrder),
       symbols: payload.symbols,
       payloadBytes: payload.payloadBytes,
     };

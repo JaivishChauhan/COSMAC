@@ -123,16 +123,17 @@ function chooseVersion(
   ecLevel: TriangleEcLevel,
   version: number | undefined,
   field: LatticeField,
+  reserveCells = 0,
 ): TriangleVersion {
   const candidates = version ? TRIANGLE_VERSIONS.filter((v) => v.version === version) : TRIANGLE_VERSIONS;
   for (const candidate of candidates) {
     const cells = triangleFieldCells(candidate.rows, candidate.cols, field);
-    if (latticeCapacity(candidate.rows, candidate.cols, bits, ecLevel, cells) >= payloadBytes) {
+    if (latticeCapacity(candidate.rows, candidate.cols, bits, ecLevel, cells, reserveCells) >= payloadBytes) {
       return candidate;
     }
   }
   if (version === undefined) {
-    return chooseSquareVersion(payloadBytes, bits, ecLevel, field, RECT_ASPECT);
+    return chooseSquareVersion(payloadBytes, bits, ecLevel, field, RECT_ASPECT, 0, 2, 4, reserveCells);
   }
   throw new RangeError(`payload ${payloadBytes} byte(s) does not fit triangle v${version}`);
 }
@@ -146,13 +147,14 @@ function chooseSquareVersion(
   minCells = 0,
   minRows = 2,
   minCols = 4,
+  reserveCells = 0,
 ): TriangleVersion {
   const maxGridCells = triangleFieldCells(64, 128, field);
   const targetCells = Math.min(minCells, maxGridCells);
   const grid = fitSquareGrid(
     (rows, cols) => {
       const cells = triangleFieldCells(rows, cols, field);
-      return cells >= targetCells && latticeCapacity(rows, cols, bits, ecLevel, cells) >= payloadBytes;
+      return cells >= targetCells && latticeCapacity(rows, cols, bits, ecLevel, cells, reserveCells) >= payloadBytes;
     },
     (rows, cols) => {
       if (field !== 'rect') {
@@ -183,6 +185,7 @@ function buildTriangleBarcode(
     shape?: BarcodeShape;
     palettePreset?: LatticePalettePresetId;
     customPalette?: readonly string[];
+    preservePaletteOrder?: boolean;
     field?: LatticeField;
     cellScale?: number;
     dualChannel?: boolean;
@@ -193,6 +196,8 @@ function buildTriangleBarcode(
   const colours: TriangleColours = resolveColours(options.colours);
   const bits: LatticeBits = bitsForColours(colours);
   const dualChannel = Boolean(options.dualChannel);
+  const selfCalibrate = Boolean(options.customPalette && !options.preservePaletteOrder);
+  const reserveCells = selfCalibrate ? colours : 0;
   const capBits = bits + (dualChannel ? 1 : 0);
   // Auto-sized grids ignore the dual bit: it adds capacity to the same grid
   // instead of shrinking the symbol below the single-channel one.
@@ -215,7 +220,7 @@ function buildTriangleBarcode(
       throw new RangeError(`cols must be an even integer between 4 and 128 (got ${options.cols})`);
     }
     const cells = triangleFieldCells(rows, cols, field);
-    if (latticeCapacity(rows, cols, capBits, ecLevel, cells) < payloadBytes) {
+    if (latticeCapacity(rows, cols, capBits, ecLevel, cells, reserveCells) < payloadBytes) {
       throw new RangeError(`payload ${payloadBytes} byte(s) does not fit triangle ${rows}×${cols}`);
     }
     chosen = { version: 0, rows, cols };
@@ -224,8 +229,8 @@ function buildTriangleBarcode(
       (options.shape === 'square' || field !== 'rect') && options.version === undefined ? 1 : RECT_ASPECT;
     const trySelect = (bitsForFit: number): TriangleVersion =>
       naturalAspect === 1 && options.version === undefined
-        ? chooseSquareVersion(payloadBytes, bitsForFit, ecLevel, field, 1)
-        : chooseVersion(payloadBytes, bitsForFit, ecLevel, options.version, field);
+        ? chooseSquareVersion(payloadBytes, bitsForFit, ecLevel, field, 1, 0, 2, 4, reserveCells)
+        : chooseVersion(payloadBytes, bitsForFit, ecLevel, options.version, field, reserveCells);
 
     try {
       chosen = trySelect(selectBits);
@@ -251,6 +256,7 @@ function buildTriangleBarcode(
           targetCells,
           chosen.rows,
           chosen.cols,
+          reserveCells,
         );
       }
     }
@@ -267,6 +273,7 @@ function buildTriangleBarcode(
     cols: chosen.cols,
     mask,
     dualChannel,
+    selfCalibrate,
   });
 
   return {
@@ -277,7 +284,7 @@ function buildTriangleBarcode(
     bits,
     ecLevel,
     field,
-    palette: getLatticePalette(colours, options.palettePreset, options.customPalette),
+    palette: getLatticePalette(colours, options.palettePreset, options.customPalette, options.preservePaletteOrder),
     symbols: payload.symbols,
     payloadBytes: payload.payloadBytes,
     dualChannel,
@@ -293,6 +300,7 @@ export function encodeTriangleBarcode(
     shape?: BarcodeShape;
     palettePreset?: LatticePalettePresetId;
     customPalette?: readonly string[];
+    preservePaletteOrder?: boolean;
     field?: LatticeField;
     cellScale?: number;
     dualChannel?: boolean;
