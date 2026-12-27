@@ -36,13 +36,6 @@ import ParticleText from "@/components/ParticleText";
 import SpecularButton from "@/components/SpecularButton";
 import TechText from "@/components/TechText";
 
-const AUTHOR_SOCIALS = [
-  { id: "github", label: "GitHub", url: "https://github.com/JaivishChauhan" },
-  { id: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/jaivishchauhan/" },
-  { id: "instagram", label: "Instagram", url: "https://www.instagram.com/jaivish.chauhan" },
-  { id: "linktree", label: "Linktree", url: "https://linktr.ee/Jaivish" },
-] as const;
-
 function SocialIcon({ id }: { id: (typeof AUTHOR_SOCIALS)[number]["id"] }) {
   if (id === "github") {
     return (
@@ -82,6 +75,7 @@ import {
   type Route,
 } from "@/utils/router";
 import { applyRouteMeta } from "@/seo/applyRouteMeta";
+import { AUTHOR_SOCIALS } from "@/seo/routeMeta";
 
 const Spec = lazy(() => import("@/pages/Spec").then((module) => ({ default: module.Spec })));
 const KnowledgePage = lazy(() =>

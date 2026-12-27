@@ -1,9 +1,11 @@
 import type { Route } from "../utils/router";
 import {
   AUTHOR_GITHUB,
+  AUTHOR_SAME_AS,
   ROUTE_META,
   SITE_AUTHOR,
   SITE_NAME,
+  SITE_REPO,
   SITE_URL,
   routeUrl,
 } from "./routeMeta";
@@ -55,7 +57,7 @@ export function buildRouteJsonLd(route: Route): JsonLdNode {
       "@id": PERSON_ID,
       name: SITE_AUTHOR,
       url: AUTHOR_GITHUB,
-      sameAs: [AUTHOR_GITHUB],
+      sameAs: AUTHOR_SAME_AS,
     },
     {
       "@type": "WebApplication",
@@ -65,6 +67,18 @@ export function buildRouteJsonLd(route: Route): JsonLdNode {
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Any",
       browserRequirements: "Requires JavaScript and Web Workers",
+      isAccessibleForFree: true,
+      codeRepository: SITE_REPO,
+      softwareVersion: "1.0.0",
+      programmingLanguage: "TypeScript",
+      featureList: [
+        "Hexagon, triangle, and square lattices",
+        "Rectangle, circle, and 3-12 sided polygon field outlines",
+        "2, 4, 8, or 16 colour depths",
+        "Reed-Solomon error correction (L, M, Q, H)",
+        "PNG, SVG, JPG, WebP, JXL, and PDF export",
+        "Local Web Worker decoding",
+      ],
       isPartOf: { "@id": WEBSITE_ID },
       author: { "@id": PERSON_ID },
       license: "https://www.apache.org/licenses/LICENSE-2.0",

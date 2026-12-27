@@ -76,6 +76,13 @@ decodeSquareBarcode(rgba, width, height): SquareDecodeResult | null
 
 ## Optional
 
+- [Full AI context](https://cosmac.pages.dev/llms-full.txt): Comprehensive format guide with all Knowledge Centre questions and answers.
 - [Source & Repo README](https://github.com/JaivishChauhan/COSMAC): Build, test (`vitest run`), and typecheck (`tsc --noEmit`).
 - [Robots policy](https://cosmac.pages.dev/robots.txt)
 - [Sitemap](https://cosmac.pages.dev/sitemap.xml)
+
+## Contact
+
+- Website: https://cosmac.pages.dev
+- Source, issues & contributions: https://github.com/JaivishChauhan/COSMAC
+- Author: Jaivish Chauhan (https://github.com/JaivishChauhan)

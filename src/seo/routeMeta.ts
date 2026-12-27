@@ -4,6 +4,16 @@ export const SITE_URL = "https://cosmac.pages.dev";
 export const SITE_NAME = "COSMAC";
 export const SITE_AUTHOR = "Jaivish Chauhan";
 export const AUTHOR_GITHUB = "https://github.com/JaivishChauhan";
+export const SITE_REPO = "https://github.com/JaivishChauhan/COSMAC";
+
+export const AUTHOR_SOCIALS = [
+  { id: "github", label: "GitHub", url: "https://github.com/JaivishChauhan" },
+  { id: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/jaivishchauhan/" },
+  { id: "instagram", label: "Instagram", url: "https://www.instagram.com/jaivish.chauhan" },
+  { id: "linktree", label: "Linktree", url: "https://linktr.ee/Jaivish" },
+] as const;
+
+export const AUTHOR_SAME_AS = AUTHOR_SOCIALS.map((social) => social.url);
 
 export interface RouteMeta {
   path: string;

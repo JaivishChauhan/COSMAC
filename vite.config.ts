@@ -5,32 +5,17 @@ import { defineConfig, configDefaults, type Plugin } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { ROUTE_ENTRIES, ROUTE_META, routeUrl } from "./src/seo/routeMeta";
 import { serializeJsonLd } from "./src/seo/structuredData";
+import {
+  buildKnowledgeFaqJsonLd,
+  buildRouteFallback,
+  escapeHtml,
+} from "./src/seo/routeFallback";
+import { buildLlmsFull } from "./src/seo/llmsFull";
 import type { Route } from "./src/utils/router";
-
-const escapeHtml = (value: string): string =>
-  value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 
 function replaceMeta(html: string, selector: string, value: string): string {
   const pattern = new RegExp(`(<meta\\s+${selector}\\s+content=")[^"]*(")`);
   return html.replace(pattern, `$1${escapeHtml(value)}$2`);
-}
-
-function renderFallback(route: Route): string {
-  const meta = ROUTE_META[route];
-  const links = ROUTE_ENTRIES.map(
-    ([, item]) => `<a href="${item.path}">${escapeHtml(item.label)}</a>`,
-  ).join(" · ");
-  return `<noscript id="seo-fallback">
-      <h1>${escapeHtml(meta.title)}</h1>
-      <p>${escapeHtml(meta.description)}</p>
-      <nav aria-label="Site pages">
-        ${links}
-      </nav>
-    </noscript>`;
 }
 
 function renderRouteHtml(template: string, route: Route): string {
@@ -47,10 +32,14 @@ function renderRouteHtml(template: string, route: Route): string {
   html = replaceMeta(html, 'name="twitter:description"', meta.description);
   html = html.replace(
     /<noscript id="seo-fallback">[\s\S]*?<\/noscript>/,
-    renderFallback(route),
+    buildRouteFallback(route),
   );
   const jsonLd = `<script type="application/ld+json" id="cosmac-jsonld">${serializeJsonLd(route)}</script>`;
-  html = html.replace("</head>", `    ${jsonLd}\n  </head>`);
+  const faqJsonLd =
+    route === "knowledge"
+      ? `\n    <script type="application/ld+json" id="cosmac-faq-jsonld">${buildKnowledgeFaqJsonLd()}</script>`
+      : "";
+  html = html.replace("</head>", `    ${jsonLd}${faqJsonLd}\n  </head>`);
   return html;
 }
 
@@ -71,6 +60,7 @@ function seoRouteHtmlPlugin(): Plugin {
           writeFileSync(join(dir, "index.html"), html);
         }
       }
+      writeFileSync(join(outDir, "llms-full.txt"), buildLlmsFull(), "utf8");
     },
   };
 }
