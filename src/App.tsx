@@ -28,7 +28,6 @@ import {
 } from "@/utils/themeWave";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { OverlayScrollbar } from "@/components/OverlayScrollbar";
-import { IntroCurtain } from "@/components/IntroCurtain";
 import { useLogoReplay } from "@/components/useLogoReplay";
 import ClickSpark from "@/components/ClickSpark/ClickSpark";
 import SpecularButton from "@/components/SpecularButton";
@@ -746,7 +745,6 @@ export function App() {
           dpr={1}
         />
       </div>
-      <IntroCurtain />
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -921,7 +919,7 @@ export function App() {
           </div>
 
           <nav className="footer-col" aria-label="Explore">
-            <h3>Explore</h3>
+            <h2>Explore</h2>
             <ul>
               <li>
                 <button type="button" onClick={() => jump("customise")}>
@@ -937,7 +935,7 @@ export function App() {
           </nav>
 
           <nav className="footer-col" aria-label="Documentation">
-            <h3>Docs</h3>
+            <h2>Docs</h2>
             <ul>
               <li>
                 <a href="/how-it-works">How it works</a>
@@ -955,7 +953,7 @@ export function App() {
           </nav>
 
           <nav className="footer-col" aria-label="Licensing">
-            <h3>Licensing</h3>
+            <h2>Licensing</h2>
             <ul>
               <li>
                 <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noreferrer">
@@ -1191,16 +1189,21 @@ function Home({
     () => (config.text.trim() === "" ? { ...config, text: DEFAULT_CONFIG.text } : config),
     [config],
   );
-  const outcome = useMemo(() => encodeSymbolOutcome(effectiveConfig), [effectiveConfig]);
+  const needsLiveEncode = Boolean(shownSections.customise) || !restoreStoredConfig;
+  const outcome = useMemo(
+    () => (needsLiveEncode ? encodeSymbolOutcome(effectiveConfig) : null),
+    [needsLiveEncode, effectiveConfig],
+  );
   const [tab, setTab] = useState<ControlTab>("style");
   const [tourStep, setTourStep] = useState<number | null>(null);
   const tourSteps = useMemo(
-    () => (tourStep !== null ? buildStudioTour({ config, result: outcome.result }) : []),
-    [tourStep, config, outcome.result],
+    () => (tourStep !== null && outcome ? buildStudioTour({ config, result: outcome.result }) : []),
+    [tourStep, config, outcome],
   );
 
   const startTour = () => {
-    const firstTab = buildStudioTour({ config, result: outcome.result })[0]?.tab ?? "style";
+    const resolved = outcome ?? encodeSymbolOutcome(effectiveConfig);
+    const firstTab = buildStudioTour({ config, result: resolved.result })[0]?.tab ?? "style";
     setTab(firstTab);
     onRevealSection("customise");
     setTourStep(0);
@@ -1223,16 +1226,18 @@ function Home({
           onNear={onRevealSection}
           minHeight="100vh"
         >
-          <Customise
-            config={config}
-            setConfig={setConfig}
-            result={outcome.result}
-            error={outcome.error}
-            fallback={outcome.fallback}
-            tab={tab}
-            onTabChange={setTab}
-            restoreStoredConfig={restoreStoredConfig}
-          />
+          {outcome && (
+            <Customise
+              config={config}
+              setConfig={setConfig}
+              result={outcome.result}
+              error={outcome.error}
+              fallback={outcome.fallback}
+              tab={tab}
+              onTabChange={setTab}
+              restoreStoredConfig={restoreStoredConfig}
+            />
+          )}
         </LazySection>
       </div>
       <div className="section-anchor" data-section="decoder">

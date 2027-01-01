@@ -3,10 +3,16 @@ import { Sparkles } from "lucide-react";
 import GlareHover from "@/components/GlareHover";
 import CurvedLoop from "@/components/CurvedLoop";
 import { shouldReduceEffects } from "@/utils/devicePerf";
+import liveDefaultSvgUrl from "@/assets/showcase/live-default.svg";
+import front1SvgUrl from "@/assets/showcase/front-1.svg";
+import front2SvgUrl from "@/assets/showcase/front-2.svg";
+import front3SvgUrl from "@/assets/showcase/front-3.svg";
+import back1SvgUrl from "@/assets/showcase/back-1.svg";
+import back2SvgUrl from "@/assets/showcase/back-2.svg";
+import back3SvgUrl from "@/assets/showcase/back-3.svg";
+import back4SvgUrl from "@/assets/showcase/back-4.svg";
 import {
-  DEFAULT_CONFIG,
   PALETTE_PRESETS,
-  encodeSymbol,
   fieldLabel,
   type ExtensivePaletteId,
   type SymbolConfig,
@@ -17,7 +23,7 @@ interface HeroProps {
   jump: (id: string) => void;
   onStartTour: () => void;
   config: SymbolConfig;
-  outcome: SymbolOutcome;
+  outcome: SymbolOutcome | null;
 }
 
 interface ShowcaseCard {
@@ -27,11 +33,6 @@ interface ShowcaseCard {
   readonly tilt: number;
   readonly left: string;
   readonly top: string;
-}
-
-interface PresetDef {
-  readonly caption: string;
-  readonly config: Partial<SymbolConfig>;
 }
 
 interface Slot {
@@ -50,46 +51,6 @@ const SLOTS: readonly Slot[] = [
   { tilt: 2.5, left: "16%", top: "4%" },
   { tilt: -2, left: "38%", top: "27%" },
   { tilt: 3.5, left: "63%", top: "0%" },
-];
-
-const FRONT_DEFS: readonly PresetDef[] = [
-  {
-    caption: "Octagon · High Chroma",
-    config: { text: "https://cosmac.dev/spec", field: 8, palettePreset: "vivid" },
-  },
-  {
-    caption: "Square · Muted Studio",
-    config: { text: "https://cosmac.dev", field: 4, palettePreset: "matte" },
-  },
-  {
-    caption: "Triangle · Neon",
-    config: {
-      text: "COSMAC",
-      field: 3,
-      pattern: "dot",
-      colours: 16,
-      palettePreset: "neon",
-    },
-  },
-];
-
-const BACK_DEFS: readonly PresetDef[] = [
-  {
-    caption: "Pentagon · High Chroma",
-    config: { text: "https://cosmac.dev/spec", field: 5, palettePreset: "vivid" },
-  },
-  {
-    caption: "Nonagon · Soft Pop",
-    config: { text: "https://cosmac.dev", field: 9, palettePreset: "pastel" },
-  },
-  {
-    caption: "Dodecagon · Acid Arcade",
-    config: { text: "https://cosmac.dev/spec", field: 12, palettePreset: "neon" },
-  },
-  {
-    caption: "Circle · Seventies",
-    config: { text: "https://cosmac.dev", field: "circle", ecLevel: "Q", palettePreset: "retro" },
-  },
 ];
 
 const HERO_TAGLINES: readonly (readonly [string, string])[] = [
@@ -113,36 +74,18 @@ function paletteLabel(config: SymbolConfig): string {
   return PALETTE_PRESETS[config.palettePreset as ExtensivePaletteId]?.label ?? "Custom";
 }
 
-function buildPresetCard(def: PresetDef, slot: Slot): ShowcaseCard | null {
-  const config: SymbolConfig = { ...DEFAULT_CONFIG, ...def.config };
-  try {
-    return {
-      caption: def.caption,
-      detail: `${config.colours} col · EC ${config.ecLevel}`,
-      src: svgUrl(encodeSymbol(config).svg),
-      ...slot,
-    };
-  } catch {
-    return null;
-  }
-}
+const FRONT_CARDS: readonly ShowcaseCard[] = [
+  { caption: "Octagon · High Chroma", detail: "4 col · EC M", src: front1SvgUrl, ...SLOTS[1] },
+  { caption: "Square · Muted Studio", detail: "4 col · EC M", src: front2SvgUrl, ...SLOTS[2] },
+  { caption: "Triangle · Neon", detail: "16 col · EC M", src: front3SvgUrl, ...SLOTS[3] },
+];
 
-let frontCardsCache: (ShowcaseCard | null)[] | null = null;
-let backCardsCache: (ShowcaseCard | null)[] | null = null;
-
-function getFrontCards(): (ShowcaseCard | null)[] {
-  if (!frontCardsCache) {
-    frontCardsCache = FRONT_DEFS.map((def, index) => buildPresetCard(def, SLOTS[index + 1]));
-  }
-  return frontCardsCache;
-}
-
-function getBackCards(): (ShowcaseCard | null)[] {
-  if (!backCardsCache) {
-    backCardsCache = BACK_DEFS.map((def, index) => buildPresetCard(def, SLOTS[index]));
-  }
-  return backCardsCache;
-}
+const BACK_CARDS: readonly ShowcaseCard[] = [
+  { caption: "Pentagon · High Chroma", detail: "4 col · EC M", src: back1SvgUrl, ...SLOTS[0] },
+  { caption: "Nonagon · Soft Pop", detail: "4 col · EC M", src: back2SvgUrl, ...SLOTS[1] },
+  { caption: "Dodecagon · Acid Arcade", detail: "4 col · EC M", src: back3SvgUrl, ...SLOTS[2] },
+  { caption: "Circle · Seventies", detail: "4 col · EC Q", src: back4SvgUrl, ...SLOTS[3] },
+];
 
 function CardFace({
   card,
@@ -153,6 +96,17 @@ function CardFace({
   side: "front" | "back";
   enableGlare: boolean;
 }) {
+  const img = (
+    <img
+      src={card.src}
+      alt=""
+      width={800}
+      height={800}
+      draggable={false}
+      decoding="async"
+      loading={side === "back" ? "lazy" : "eager"}
+    />
+  );
   return (
     <span className={`showcase-card__face showcase-card__face--${side}`}>
       <span className="showcase-card__frame">
@@ -172,10 +126,10 @@ function CardFace({
               transitionDuration={720}
               rimGlint={false}
             >
-              <img src={card.src} alt="" width={800} height={800} draggable={false} decoding="async" />
+              {img}
             </GlareHover>
           ) : (
-            <img src={card.src} alt="" width={800} height={800} draggable={false} decoding="async" />
+            img
           )}
         </span>
         <span className="showcase-card__footer">
@@ -207,8 +161,6 @@ function ArrowRight() {
 
 export function Hero({ jump, onStartTour, config, outcome }: HeroProps) {
   const [reduceEffects] = useState(shouldReduceEffects);
-  const frontCards = useMemo(() => getFrontCards(), []);
-  const [backCards, setBackCards] = useState<(ShowcaseCard | null)[] | null>(() => backCardsCache);
   const [cardState, setCardState] = useState<readonly CardState[]>(() =>
     SLOTS.map(() => ({ flipped: false, touched: false })),
   );
@@ -218,24 +170,6 @@ export function Hero({ jump, onStartTour, config, outcome }: HeroProps) {
   const [rotatorHeight, setRotatorHeight] = useState<number | undefined>(undefined);
   const rotatorRef = useRef<HTMLSpanElement>(null);
   const activeTaglineRef = useRef<HTMLSpanElement>(null);
-
-  const ensureBackCards = () => {
-    if (!backCards) setBackCards(getBackCards());
-  };
-
-  useEffect(() => {
-    if (backCards) return;
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    if (w.requestIdleCallback) {
-      const id = w.requestIdleCallback(() => setBackCards(getBackCards()), { timeout: 2500 });
-      return () => w.cancelIdleCallback?.(id);
-    }
-    const timer = window.setTimeout(() => setBackCards(getBackCards()), 800);
-    return () => window.clearTimeout(timer);
-  }, [backCards]);
 
   useEffect(() => {
     if (taglinePaused || reduceEffects) return;
@@ -265,27 +199,25 @@ export function Hero({ jump, onStartTour, config, outcome }: HeroProps) {
   const cardsRef = useRef<HTMLDivElement>(null);
 
   const lastLiveSvgRef = useRef("");
-  if (outcome.result) lastLiveSvgRef.current = outcome.result.svg;
+  if (outcome?.result) lastLiveSvgRef.current = outcome.result.svg;
 
   const liveCard = useMemo<ShowcaseCard>(() => {
-    const liveSvg = outcome.result?.svg ?? lastLiveSvgRef.current;
+    const liveSvg = outcome?.result?.svg ?? lastLiveSvgRef.current;
     return {
       caption: `${fieldLabel(config.field)} · ${paletteLabel(config)}`,
       detail: `${config.colours} col · EC ${config.ecLevel}`,
-      src: liveSvg ? svgUrl(liveSvg) : (frontCards[0]?.src ?? ""),
+      src: liveSvg ? svgUrl(liveSvg) : liveDefaultSvgUrl,
       ...SLOTS[0],
     };
-  }, [config, outcome.result, frontCards]);
+  }, [config, outcome?.result]);
 
   const activateCard = (index: number) => {
-    ensureBackCards();
     if (activeRef.current === index) return;
     activeRef.current = index;
     setActiveIndex(index);
   };
 
   const toggleCard = (index: number) => {
-    ensureBackCards();
     const cards = cardsRef.current?.querySelectorAll<HTMLElement>(".showcase-card");
     if (cards && !reduceEffects) {
       cards.forEach((card, item) => {
@@ -400,8 +332,8 @@ export function Hero({ jump, onStartTour, config, outcome }: HeroProps) {
         aria-label="Symbol showcase. Click a card to flip it to another symbol."
       >
         {SLOTS.map((slot, index) => {
-          const front = index === 0 ? liveCard : frontCards[index - 1];
-          const back = backCards?.[index] ?? null;
+          const front = index === 0 ? liveCard : FRONT_CARDS[index - 1];
+          const back = BACK_CARDS[index];
           if (!front) return null;
           const state = cardState[index];
           const flipped = state.flipped && Boolean(back);

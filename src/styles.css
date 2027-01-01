@@ -12175,6 +12175,7 @@ html[data-studio-engaged="true"] .masthead-shell:focus-within .masthead {
   letter-spacing: 0.02em;
 }
 
+.footer-col h2,
 .footer-col h3 {
   margin: 0 0 12px;
   color: var(--ink);
