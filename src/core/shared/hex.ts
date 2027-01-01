@@ -35,6 +35,7 @@ import {
   renderShapedFieldSvg,
   renderTimingBarsSvg,
   resolveColours,
+  resolveSampleScale,
   roundedPolygonPath,
   sampleDualPointInto,
   samplePointScaledInto,
@@ -639,9 +640,7 @@ function makeDualSampler(
   const rowPitch = (1.5 * cellW) / ROOT3;
   const sampleRadius = Math.max(1, Math.min(cellW, hexH) * 0.09);
   const ringRadius = Math.max(1.5, cellW * 0.24);
-  const invSpanR = 255 / Math.max(1, white.r - black.r);
-  const invSpanG = 255 / Math.max(1, white.g - black.g);
-  const invSpanB = 255 / Math.max(1, white.b - black.b);
+  const { black: scaleBlack, invSpanR, invSpanG, invSpanB } = resolveSampleScale(black, white);
   const full = (rows: number) => {
     const ring = new Float32Array(rows * cols * 3);
     const centerLuma = new Float32Array(rows * cols);
@@ -659,7 +658,7 @@ function makeDualSampler(
           cy,
           ringRadius,
           sampleRadius,
-          black,
+          scaleBlack,
           invSpanR,
           invSpanG,
           invSpanB,
@@ -685,9 +684,9 @@ function makeDualSampler(
         if (mask && !mask[baseIdx + col]) continue;
         const cx = gridX + (col + 0.5) * cellW + rowOffset;
         if (fast) {
-          sampleDualPointInto(rgba, width, height, cx, cy, ringRadius, black, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
+          sampleDualPointInto(rgba, width, height, cx, cy, ringRadius, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
         } else {
-          sampleRingAndCenterInto(rgba, width, height, cx, cy, ringRadius, sampleRadius, black, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
+          sampleRingAndCenterInto(rgba, width, height, cx, cy, ringRadius, sampleRadius, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
         }
       }
     }
@@ -715,9 +714,7 @@ function makeSampler(
   const hexH = (2 * cellW) / ROOT3;
   const rowPitch = (1.5 * cellW) / ROOT3;
   const sampleRadius = Math.max(1, Math.min(cellW, hexH) * 0.12);
-  const invSpanR = 255 / Math.max(1, white.r - black.r);
-  const invSpanG = 255 / Math.max(1, white.g - black.g);
-  const invSpanB = 255 / Math.max(1, white.b - black.b);
+  const { black: scaleBlack, invSpanR, invSpanG, invSpanB } = resolveSampleScale(black, white);
   const full = (rows: number): Float32Array => {
     const samples = new Float32Array(rows * cols * 3);
     for (let row = 0; row < rows; row++) {
@@ -733,7 +730,7 @@ function makeSampler(
           cx,
           cy,
           sampleRadius,
-          black,
+          scaleBlack,
           invSpanR,
           invSpanG,
           invSpanB,
@@ -757,9 +754,9 @@ function makeSampler(
         if (mask && !mask[baseIdx + col]) continue;
         const cx = gridX + (col + 0.5) * cellW + rowOffset;
         if (fast) {
-          samplePointScaledInto(rgba, width, height, cx, cy, black, invSpanR, invSpanG, invSpanB, out, written * 3);
+          samplePointScaledInto(rgba, width, height, cx, cy, scaleBlack, invSpanR, invSpanG, invSpanB, out, written * 3);
         } else {
-          sampleScaledInto(rgba, width, height, cx, cy, sampleRadius, black, invSpanR, invSpanG, invSpanB, out, written * 3);
+          sampleScaledInto(rgba, width, height, cx, cy, sampleRadius, scaleBlack, invSpanR, invSpanG, invSpanB, out, written * 3);
         }
         written++;
       }
@@ -889,6 +886,7 @@ function locateFramelessGrid(
   }
 
   const single = makeSampler(rgba, width, height, cols, ringGridX, cellW, latticeTop, white, black);
+  const dual = makeDualSampler(rgba, width, height, cols, ringGridX, cellW, latticeTop, white, black);
   const result = {
     ok: true as const,
     grid: {
@@ -900,6 +898,8 @@ function locateFramelessGrid(
       legacyLayout: legacy,
       sample: single.full,
       sampleHeader: single.header,
+      sampleDual: dual.full,
+      sampleDualHeader: dual.header,
     },
   };
   cache?.grids.set(gridCacheKey, result);
@@ -964,8 +964,7 @@ export function decodeHexBarcodeDetailed(
       const colCands = (fast ? [0, 1, -1] : [0, 1, -1, 2, -2])
         .map((d) => cols + d)
         .filter((c) => c >= 4 && c <= 128);
-      const whiteChroma = Math.max(white.r, white.g, white.b) - Math.min(white.r, white.g, white.b);
-      const passes = fast ? [false] : whiteChroma > 18 ? [false, true] : [false];
+      const passes = fast ? [false] : [false, true];
       const localHeaders = new Map<string, Float32Array>();
       const localRows = new Map<string, Float32Array>();
       const localDualHeaders = new Map<string, { readonly ring: Float32Array; readonly centerLuma: Float32Array }>();
@@ -1006,9 +1005,7 @@ export function decodeHexBarcodeDetailed(
         return scale;
       };
 
-      const invSpanR = 255 / Math.max(1, white.r - black.r);
-      const invSpanG = 255 / Math.max(1, white.g - black.g);
-      const invSpanB = 255 / Math.max(1, white.b - black.b);
+      const { black: scaleBlack, invSpanR, invSpanG, invSpanB } = resolveSampleScale(black, white);
       const sampleShapedHexHeader = (
         rows: number,
         gridCols: number,
@@ -1031,9 +1028,9 @@ export function decodeHexBarcodeDetailed(
             if (!mask[row * gridCols + col]) continue;
             const cxCell = gridX + (col + 0.5) * cellW + rowPxOff;
             if (fast) {
-              samplePointScaledInto(rgba, width, height, cxCell, cyCell, black, invSpanR, invSpanG, invSpanB, out, written * 3);
+              samplePointScaledInto(rgba, width, height, cxCell, cyCell, scaleBlack, invSpanR, invSpanG, invSpanB, out, written * 3);
             } else {
-              sampleScaledInto(rgba, width, height, cxCell, cyCell, sampleRadius, black, invSpanR, invSpanG, invSpanB, out, written * 3);
+              sampleScaledInto(rgba, width, height, cxCell, cyCell, sampleRadius, scaleBlack, invSpanR, invSpanG, invSpanB, out, written * 3);
             }
             written++;
           }
@@ -1064,9 +1061,9 @@ export function decodeHexBarcodeDetailed(
             if (!mask[row * gridCols + col]) continue;
             const cxCell = gridX + (col + 0.5) * cellW + rowPxOff;
             if (fast) {
-              sampleDualPointInto(rgba, width, height, cxCell, cyCell, ringRadius, black, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
+              sampleDualPointInto(rgba, width, height, cxCell, cyCell, ringRadius, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
             } else {
-              sampleRingAndCenterInto(rgba, width, height, cxCell, cyCell, ringRadius, sampleRadius, black, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
+              sampleRingAndCenterInto(rgba, width, height, cxCell, cyCell, ringRadius, sampleRadius, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
             }
           }
         }
@@ -1141,7 +1138,7 @@ export function decodeHexBarcodeDetailed(
               compactLumas(dual.centerLuma, mask),
               rows,
               gridCols,
-              !fast && whiteChroma > 18,
+              !fast,
             );
             if (dualOutcome.ok) return dualOutcome;
           }
@@ -1193,11 +1190,11 @@ export function decodeHexBarcodeDetailed(
       }
       return h;
     };
-    const getDualHeader = (rows: number) => {
-      const k = `${grid.key}:dh:${rows}`;
+    const getDualHeader = (rows: number, field: HexField, mask?: Uint8Array) => {
+      const k = `${grid.key}:dh:${field}:${rows}`;
       let h = dualHeaders.get(k);
       if (!h && grid.sampleDualHeader) {
-        h = grid.sampleDualHeader(rows);
+        h = grid.sampleDualHeader(rows, mask);
         dualHeaders.set(k, h);
       }
       return h;
@@ -1212,11 +1209,7 @@ export function decodeHexBarcodeDetailed(
       return d;
     };
 
-    const whiteChroma = grid.white
-      ? Math.max(grid.white.r, grid.white.g, grid.white.b) -
-        Math.min(grid.white.r, grid.white.g, grid.white.b)
-      : 0;
-    const passes = fast ? [false] : whiteChroma > 18 ? [false, true] : [false];
+    const passes = fast ? [false] : [false, true];
 
     for (const useAdaptive of passes) {
       for (const { rows, field } of attempts) {
@@ -1230,17 +1223,19 @@ export function decodeHexBarcodeDetailed(
             const outcome = attemptDecode(kept, rows, grid.cols, false);
             if (outcome.ok) return outcome;
           }
-          if (field === 'rect' && grid.sampleDual && grid.sampleDualHeader) {
+          if (grid.sampleDual && grid.sampleDualHeader) {
             const runDual =
               !fast ||
               (() => {
-                const dh = getDualHeader(rows);
+                const dh = getDualHeader(rows, field, mask);
                 return Boolean(dh && headerMatchesAnyDualCandidate(dh.ring, dh.centerLuma, rows, grid.cols));
               })();
             if (runDual) {
               const dual = getDual(rows);
               if (dual) {
-                const dualOutcome = decodeDualSamples(dual.ring, dual.centerLuma, rows, grid.cols, !fast);
+                const keptRing = mask ? compactSamples(dual.ring, mask) : dual.ring;
+                const keptLuma = mask ? compactLumas(dual.centerLuma, mask) : dual.centerLuma;
+                const dualOutcome = decodeDualSamples(keptRing, keptLuma, rows, grid.cols, !fast);
                 if (dualOutcome.ok) return dualOutcome;
               }
             }

@@ -433,6 +433,39 @@ function compositeOntoWhite(rgba: Uint8ClampedArray): Uint8ClampedArray {
   return out;
 }
 
+function invertRgb(rgba: Uint8ClampedArray): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(rgba.length);
+  for (let i = 0; i < rgba.length; i += 4) {
+    out[i] = 255 - rgba[i];
+    out[i + 1] = 255 - rgba[i + 1];
+    out[i + 2] = 255 - rgba[i + 2];
+    out[i + 3] = rgba[i + 3];
+  }
+  return out;
+}
+
+function hasDarkBorder(rgba: Uint8ClampedArray, width: number, height: number): boolean {
+  const stepX = Math.max(1, Math.floor(width / 32));
+  const stepY = Math.max(1, Math.floor(height / 32));
+  let sum = 0;
+  let count = 0;
+  for (let x = 0; x < width; x += stepX) {
+    const top = x * 4;
+    const bot = ((height - 1) * width + x) * 4;
+    sum += (rgba[top] * 77 + rgba[top + 1] * 150 + rgba[top + 2] * 29) >> 8;
+    sum += (rgba[bot] * 77 + rgba[bot + 1] * 150 + rgba[bot + 2] * 29) >> 8;
+    count += 2;
+  }
+  for (let y = 0; y < height; y += stepY) {
+    const left = (y * width) * 4;
+    const right = (y * width + width - 1) * 4;
+    sum += (rgba[left] * 77 + rgba[left + 1] * 150 + rgba[left + 2] * 29) >> 8;
+    sum += (rgba[right] * 77 + rgba[right + 1] * 150 + rgba[right + 2] * 29) >> 8;
+    count += 2;
+  }
+  return count > 0 && sum / count < 120;
+}
+
 export function decodeLatticeFrame(
   rawRgba: Uint8ClampedArray,
   width: number,
@@ -440,14 +473,25 @@ export function decodeLatticeFrame(
   options: LatticeScanOptions = {},
 ): LatticeScanHit | null {
   const rgba = compositeOntoWhite(rawRgba);
+  const darkBorder = hasDarkBorder(rgba, width, height);
+  let inverted: Uint8ClampedArray | null = null;
+  if (darkBorder) {
+    inverted = invertRgb(rgba);
+    const invFastHit = attempt(inverted, width, height, options.palette, options.fallbackPalettes, true, false);
+    if (invFastHit) return invFastHit;
+  }
   const firstPass = withFrameCache(rgba, () => {
-    const direct = attempt(rgba, width, height, options.palette, options.fallbackPalettes, false, true);
+    const direct = attempt(rgba, width, height, options.palette, options.fallbackPalettes, false, !darkBorder);
     if (direct) return { hit: direct, flat: false as const };
     const loc = locateFrame(rgba, width, height);
     return { hit: null, flat: !loc.ok && loc.reason === 'no contrast' };
   });
   if (firstPass.hit) return firstPass.hit;
   if (firstPass.flat) return null;
+  if (inverted) {
+    const invFullHit = attempt(inverted, width, height, options.palette, options.fallbackPalettes, false, false);
+    if (invFullHit) return invFullHit;
+  }
 
   const rectified = rectifyFrame(rgba, width, height);
   if (rectified) {

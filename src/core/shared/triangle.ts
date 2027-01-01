@@ -36,6 +36,7 @@ import {
   renderLatticeLogo,
   renderShapedFieldSvg,
   resolveColours,
+  resolveSampleScale,
   roundedPolygonPath,
   sampleDualPointInto,
   samplePointScaledInto,
@@ -802,9 +803,7 @@ function sampleGrid(
   const gridY = frame.innerY + (cellH * CELL_W_RATIO) * padRatio;
   const rowPitch = cellH * (1 + gapRatio);
   const sampleRadius = Math.max(1, Math.min(cellW, cellH) * 0.1);
-  const invSpanR = 255 / Math.max(1, frame.white.r - frame.black.r);
-  const invSpanG = 255 / Math.max(1, frame.white.g - frame.black.g);
-  const invSpanB = 255 / Math.max(1, frame.white.b - frame.black.b);
+  const { black: scaleBlack, invSpanR, invSpanG, invSpanB } = resolveSampleScale(frame.black, frame.white);
   const samples = new Float32Array(rows * cols * 3);
 
   for (let row = 0; row < rows; row++) {
@@ -814,7 +813,7 @@ function sampleGrid(
       const up = legacyParity ? col % 2 === 0 : isTriangleUp(row, col);
       const cx = gridX + ((col + 1) * cellW) / 2;
       const cy = bandTop + (up ? 2 / 3 : 1 / 3) * cellH;
-      sampleScaledInto(rgba, width, height, cx, cy, sampleRadius, frame.black, invSpanR, invSpanG, invSpanB, samples, baseOff + col * 3);
+      sampleScaledInto(rgba, width, height, cx, cy, sampleRadius, scaleBlack, invSpanR, invSpanG, invSpanB, samples, baseOff + col * 3);
     }
   }
   return samples;
@@ -838,9 +837,7 @@ function sampleGridHeader(
   const gridY = frame.innerY + (cellH * CELL_W_RATIO) * padRatio;
   const rowPitch = cellH * (1 + gapRatio);
   const sampleRadius = Math.max(1, Math.min(cellW, cellH) * 0.1);
-  const invSpanR = 255 / Math.max(1, frame.white.r - frame.black.r);
-  const invSpanG = 255 / Math.max(1, frame.white.g - frame.black.g);
-  const invSpanB = 255 / Math.max(1, frame.white.b - frame.black.b);
+  const { black: scaleBlack, invSpanR, invSpanG, invSpanB } = resolveSampleScale(frame.black, frame.white);
   const limit = Math.min(MAX_HEADER_CELLS, rows * cols);
   const fast = isFastScanActive();
   const out = new Float32Array(limit * 3);
@@ -852,9 +849,9 @@ function sampleGridHeader(
       const cx = gridX + ((col + 1) * cellW) / 2;
       const cy = bandTop + (up ? 2 / 3 : 1 / 3) * cellH;
       if (fast) {
-        samplePointScaledInto(rgba, width, height, cx, cy, frame.black, invSpanR, invSpanG, invSpanB, out, written * 3);
+        samplePointScaledInto(rgba, width, height, cx, cy, scaleBlack, invSpanR, invSpanG, invSpanB, out, written * 3);
       } else {
-        sampleScaledInto(rgba, width, height, cx, cy, sampleRadius, frame.black, invSpanR, invSpanG, invSpanB, out, written * 3);
+        sampleScaledInto(rgba, width, height, cx, cy, sampleRadius, scaleBlack, invSpanR, invSpanG, invSpanB, out, written * 3);
       }
       written++;
     }
@@ -964,8 +961,7 @@ function locateShapedTriangle(
     const colCands = (fast ? [0, 1, -1] : [0, 1, -1, 2, -2])
       .map((d) => cols + d)
       .filter((c) => c >= 4 && c <= 128);
-    const whiteChroma = Math.max(white.r, white.g, white.b) - Math.min(white.r, white.g, white.b);
-    const passes = fast ? [false] : whiteChroma > 18 ? [false, true] : [false];
+    const passes = fast ? [false] : [false, true];
     const localHeaders = new Map<string, Float32Array>();
     const localRows = new Map<string, Float32Array>();
     const localDualHeaders = new Map<string, { readonly ring: Float32Array; readonly centerLuma: Float32Array }>();
@@ -976,9 +972,7 @@ function locateShapedTriangle(
     const dualHeaders = cache?.dualHeaders ?? localDualHeaders;
     const duals = cache?.duals ?? localDuals;
     const scales = cache?.scales ?? localScales;
-    const invSpanR = 255 / Math.max(1, white.r - black.r);
-    const invSpanG = 255 / Math.max(1, white.g - black.g);
-    const invSpanB = 255 / Math.max(1, white.b - black.b);
+    const { black: scaleBlack, invSpanR, invSpanG, invSpanB } = resolveSampleScale(black, white);
     const reasons: string[] = [];
 
     const gridOriginFor = (field: Exclude<LatticeField, 'rect'>, rows: number, gridCols: number, scale: number) => {
@@ -1064,9 +1058,9 @@ function locateShapedTriangle(
                     const sx = gridX + ((col + 1) * cellW) / 2;
                     const sy = bandTop + (up ? 2 / 3 : 1 / 3) * cellH;
                     if (fast) {
-                      samplePointScaledInto(rgba, width, height, sx, sy, black, invSpanR, invSpanG, invSpanB, buf, written * 3);
+                      samplePointScaledInto(rgba, width, height, sx, sy, scaleBlack, invSpanR, invSpanG, invSpanB, buf, written * 3);
                     } else {
-                      sampleScaledInto(rgba, width, height, sx, sy, sampleRadius, black, invSpanR, invSpanG, invSpanB, buf, written * 3);
+                      sampleScaledInto(rgba, width, height, sx, sy, sampleRadius, scaleBlack, invSpanR, invSpanG, invSpanB, buf, written * 3);
                     }
                     written++;
                   }
@@ -1088,7 +1082,7 @@ function locateShapedTriangle(
                   const up = isTriangleUp(row, col);
                   const sx = gridX + ((col + 1) * cellW) / 2;
                   const sy = bandTop + (up ? 2 / 3 : 1 / 3) * cellH;
-                  sampleScaledInto(rgba, width, height, sx, sy, sampleRadius, black, invSpanR, invSpanG, invSpanB, samples, baseOff + col * 3);
+                  sampleScaledInto(rgba, width, height, sx, sy, sampleRadius, scaleBlack, invSpanR, invSpanG, invSpanB, samples, baseOff + col * 3);
                 }
               }
               fullRows.set(fullKey, samples);
@@ -1129,7 +1123,7 @@ function locateShapedTriangle(
                   const up = isTriangleUp(row, col);
                   const sx = gridX + ((col + 1) * cellW) / 2;
                   const sy = bandTop + (up ? 2 / 3 : 1 / 3) * cellH;
-                  sampleDualPointInto(rgba, width, height, sx, sy, rRad, black, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
+                  sampleDualPointInto(rgba, width, height, sx, sy, rRad, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
                 }
               }
               dh = written === limit
@@ -1152,7 +1146,7 @@ function locateShapedTriangle(
                 const up = isTriangleUp(row, col);
                 const sx = gridX + ((col + 1) * cellW) / 2;
                 const sy = bandTop + (up ? 2 / 3 : 1 / 3) * cellH;
-                sampleRingAndCenterInto(rgba, width, height, sx, sy, rRad, sRad, black, invSpanR, invSpanG, invSpanB, ring, centerLuma, baseIdx + col);
+                sampleRingAndCenterInto(rgba, width, height, sx, sy, rRad, sRad, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, baseIdx + col);
               }
             }
             dual = { ring, centerLuma };
@@ -1163,7 +1157,7 @@ function locateShapedTriangle(
             compactLumas(dual.centerLuma, mask),
             rows,
             gridCols,
-            !fast && whiteChroma > 18,
+            !fast,
           );
           if (dualOutcome.ok) return dualOutcome;
         }
@@ -1184,9 +1178,7 @@ function locateShapedTriangle(
   if (estimate < 2 || estimate > 128) return { ok: false, reason: `unexpected row count ${estimate}` };
 
   const sampleRadius = Math.max(1, Math.min(cellW, cellH) * 0.1);
-  const invSpanR = 255 / Math.max(1, white.r - black.r);
-  const invSpanG = 255 / Math.max(1, white.g - black.g);
-  const invSpanB = 255 / Math.max(1, white.b - black.b);
+  const { black: scaleBlack, invSpanR, invSpanG, invSpanB } = resolveSampleScale(black, white);
 
   const sampleRows = (rows: number): Float32Array => {
     const samples = new Float32Array(rows * cols * 3);
@@ -1197,7 +1189,7 @@ function locateShapedTriangle(
         const up = isTriangleUp(row, col);
         const cx = gridX + ((col + 1) * cellW) / 2;
         const cy = bandTop + (up ? 2 / 3 : 1 / 3) * cellH;
-        sampleScaledInto(rgba, width, height, cx, cy, sampleRadius, black, invSpanR, invSpanG, invSpanB, samples, baseOff + col * 3);
+        sampleScaledInto(rgba, width, height, cx, cy, sampleRadius, scaleBlack, invSpanR, invSpanG, invSpanB, samples, baseOff + col * 3);
       }
     }
     return samples;
@@ -1217,9 +1209,7 @@ function locateShapedTriangle(
     return s;
   };
 
-  const whiteChroma =
-    Math.max(white.r, white.g, white.b) - Math.min(white.r, white.g, white.b);
-  const passes = whiteChroma > 18 ? [false, true] : [false];
+  const passes = [false, true];
 
   for (const useAdaptive of passes) {
     for (const field of SHAPED_FIELDS) {
@@ -1260,9 +1250,7 @@ function locateGrid(
       ];
   let lastReason = 'no decode';
   let geometryFailure: string | null = null;
-  const invSpanR = 255 / Math.max(1, frame.white.r - frame.black.r);
-  const invSpanG = 255 / Math.max(1, frame.white.g - frame.black.g);
-  const invSpanB = 255 / Math.max(1, frame.white.b - frame.black.b);
+  const { black: scaleBlack, invSpanR, invSpanG, invSpanB } = resolveSampleScale(frame.black, frame.white);
   for (const { padRatio, gapRatio, legacyParity } of layouts) {
     const located = triangleGridGeometry(rgba, width, frame, padRatio, gapRatio, legacyParity);
     if (!located.ok) {
@@ -1325,7 +1313,7 @@ function locateGrid(
               const up = legacyParity ? col % 2 === 0 : isTriangleUp(row, col);
               const cx = gridX + ((col + 1) * cellW) / 2;
               const cy = bandTop + (up ? 2 / 3 : 1 / 3) * cellH;
-              sampleDualPointInto(rgba, width, height, cx, cy, rRad, frame.black, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
+              sampleDualPointInto(rgba, width, height, cx, cy, rRad, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
             }
           }
           dh = written === limit
@@ -1348,7 +1336,7 @@ function locateGrid(
             const up = legacyParity ? col % 2 === 0 : isTriangleUp(row, col);
             const cx = gridX + ((col + 1) * cellW) / 2;
             const cy = bandTop + (up ? 2 / 3 : 1 / 3) * cellH;
-            sampleRingAndCenterInto(rgba, width, height, cx, cy, rRad, sRad, frame.black, invSpanR, invSpanG, invSpanB, ring, centerLuma, baseIdx + col);
+            sampleRingAndCenterInto(rgba, width, height, cx, cy, rRad, sRad, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, baseIdx + col);
           }
         }
         dual = { ring, centerLuma };

@@ -2352,6 +2352,45 @@ export function sampleRingAndCenterInto(
   centerLumaOut[idx] = centerLuma;
 }
 
+export interface SampleScale {
+  readonly black: RgbRef;
+  readonly invSpanR: number;
+  readonly invSpanG: number;
+  readonly invSpanB: number;
+}
+
+const IDENTITY_BLACK: RgbRef = { r: 0, g: 0, b: 0 };
+const MIN_NORM_LUMA_SPAN = 40;
+const MIN_NORM_CHANNEL_SPAN = 40;
+
+/**
+ * Computes safe per-channel linear normalization from `[black, white]` to `[0, 255]`.
+ * Falls back to identity `[0..255]` when the theme is inverted (`luma(white) <= luma(black)`)
+ * or when a chromatic finder/background collapses a channel span, preventing `255x` blow-up.
+ */
+export function resolveSampleScale(black: RgbRef, white: RgbRef): SampleScale {
+  const lumaSpan = luma(white.r, white.g, white.b) - luma(black.r, black.g, black.b);
+  if (lumaSpan < MIN_NORM_LUMA_SPAN) {
+    return { black: IDENTITY_BLACK, invSpanR: 1, invSpanG: 1, invSpanB: 1 };
+  }
+  const spanR = white.r - black.r;
+  const spanG = white.g - black.g;
+  const spanB = white.b - black.b;
+  if (
+    spanR < MIN_NORM_CHANNEL_SPAN ||
+    spanG < MIN_NORM_CHANNEL_SPAN ||
+    spanB < MIN_NORM_CHANNEL_SPAN
+  ) {
+    return { black: IDENTITY_BLACK, invSpanR: 1, invSpanG: 1, invSpanB: 1 };
+  }
+  return {
+    black,
+    invSpanR: 255 / spanR,
+    invSpanG: 255 / spanG,
+    invSpanB: 255 / spanB,
+  };
+}
+
 export function sampleRingAndCenter(
   rgba: Uint8ClampedArray,
   width: number,
@@ -2363,9 +2402,7 @@ export function sampleRingAndCenter(
   black: RgbRef,
   white: RgbRef,
 ): { readonly r: number; readonly g: number; readonly b: number; readonly centerLuma: number } {
-  const invSpanR = 255 / Math.max(1, white.r - black.r);
-  const invSpanG = 255 / Math.max(1, white.g - black.g);
-  const invSpanB = 255 / Math.max(1, white.b - black.b);
+  const scale = resolveSampleScale(black, white);
   const ring = new Float32Array(3);
   const center = new Float32Array(1);
   sampleRingAndCenterInto(
@@ -2376,10 +2413,10 @@ export function sampleRingAndCenter(
     cy,
     ringRadius,
     sampleRadius,
-    black,
-    invSpanR,
-    invSpanG,
-    invSpanB,
+    scale.black,
+    scale.invSpanR,
+    scale.invSpanG,
+    scale.invSpanB,
     ring,
     center,
     0,
@@ -3470,6 +3507,57 @@ function locateCornerLFrameCoarse(
   const darkThreshold = (minLuma + maxLuma) / 2;
   const achromatic = maxChroma <= ACHROMATIC_CHROMA;
 
+  let borderSum = 0;
+  let borderCount = 0;
+  for (let cx = 0; cx < cw; cx++) {
+    borderSum += cLuma[cx] + cLuma[(ch - 1) * cw + cx];
+    borderCount += 2;
+  }
+  for (let cy = 1; cy < ch - 1; cy++) {
+    borderSum += cLuma[cy * cw] + cLuma[cy * cw + cw - 1];
+    borderCount += 2;
+  }
+  const darkBg = borderCount > 0 && borderSum / borderCount < 100;
+
+  let activeMap: Uint8Array = cLuma;
+  let activeThreshold = darkThreshold;
+  if (darkBg) {
+    let br = 0;
+    let bg = 0;
+    let bb = 0;
+    let bCnt = 0;
+    for (let cx = 0; cx < cw; cx++) {
+      const top = cx * step * 4;
+      const bot = ((ch - 1) * step * width + cx * step) * 4;
+      br += rgba[top] + rgba[bot];
+      bg += rgba[top + 1] + rgba[bot + 1];
+      bb += rgba[top + 2] + rgba[bot + 2];
+      bCnt += 2;
+    }
+    const meanR = br / bCnt;
+    const meanG = bg / bCnt;
+    const meanB = bb / bCnt;
+    const cInk = new Uint8Array(cCount);
+    let inkCount = 0;
+    for (let cy = 0; cy < ch; cy++) {
+      const srcRow = cy * step * width;
+      const dstRow = cy * cw;
+      for (let cx = 0; cx < cw; cx++) {
+        const idx = (srcRow + cx * step) * 4;
+        const dr = rgba[idx] - meanR;
+        const dg = rgba[idx + 1] - meanG;
+        const db = rgba[idx + 2] - meanB;
+        const far = dr * dr + dg * dg + db * db > 45 * 45;
+        cInk[dstRow + cx] = far ? 0 : 255;
+        if (far) inkCount++;
+      }
+    }
+    if (inkCount >= cCount * 0.02) {
+      activeMap = cInk;
+      activeThreshold = 128;
+    }
+  }
+
   const { seen, stack } = ensureLocatorScratch(cCount);
   const minDimCoarse = Math.min(cw, ch);
   const maxBox = Math.floor(minDimCoarse * 0.45);
@@ -3477,7 +3565,7 @@ function locateCornerLFrameCoarse(
   const byRole: Record<CornerRole, CoarseCornerCandidate[]> = { tl: [], tr: [], bl: [], br: [] };
 
   for (let start = 0; start < cCount; start++) {
-    if (seen[start] || cLuma[start] >= darkThreshold) continue;
+    if (seen[start] || activeMap[start] >= activeThreshold) continue;
     seen[start] = 1;
     let sp = 0;
     stack[sp++] = start;
@@ -3498,19 +3586,19 @@ function locateCornerLFrameCoarse(
       if (x > bx1) bx1 = x;
       if (y < by0) by0 = y;
       if (y > by1) by1 = y;
-      if (x > 0 && !seen[index - 1] && cLuma[index - 1] < darkThreshold) {
+      if (x > 0 && !seen[index - 1] && activeMap[index - 1] < activeThreshold) {
         seen[index - 1] = 1;
         stack[sp++] = index - 1;
       }
-      if (x < cw - 1 && !seen[index + 1] && cLuma[index + 1] < darkThreshold) {
+      if (x < cw - 1 && !seen[index + 1] && activeMap[index + 1] < activeThreshold) {
         seen[index + 1] = 1;
         stack[sp++] = index + 1;
       }
-      if (y > 0 && !seen[index - cw] && cLuma[index - cw] < darkThreshold) {
+      if (y > 0 && !seen[index - cw] && activeMap[index - cw] < activeThreshold) {
         seen[index - cw] = 1;
         stack[sp++] = index - cw;
       }
-      if (y < ch - 1 && !seen[index + cw] && cLuma[index + cw] < darkThreshold) {
+      if (y < ch - 1 && !seen[index + cw] && activeMap[index + cw] < activeThreshold) {
         seen[index + cw] = 1;
         stack[sp++] = index + cw;
       }
@@ -3525,10 +3613,10 @@ function locateCornerLFrameCoarse(
     if (fill < 0.03 || fill > 0.72) continue;
 
     const reach = Math.max(1, Math.min(Math.max(2, Math.round(16 / step)), Math.round(Math.min(bw, bh) * 0.18)));
-    const topDark = edgeDarkFraction(cLuma, cw, ch, darkThreshold, bx0, by0, bx1, by0, 0, 1, reach);
-    const botDark = edgeDarkFraction(cLuma, cw, ch, darkThreshold, bx0, by1, bx1, by1, 0, -1, reach);
-    const leftDark = edgeDarkFraction(cLuma, cw, ch, darkThreshold, bx0, by0, bx0, by1, 1, 0, reach);
-    const rightDark = edgeDarkFraction(cLuma, cw, ch, darkThreshold, bx1, by0, bx1, by1, -1, 0, reach);
+    const topDark = edgeDarkFraction(activeMap, cw, ch, activeThreshold, bx0, by0, bx1, by0, 0, 1, reach);
+    const botDark = edgeDarkFraction(activeMap, cw, ch, activeThreshold, bx0, by1, bx1, by1, 0, -1, reach);
+    const leftDark = edgeDarkFraction(activeMap, cw, ch, activeThreshold, bx0, by0, bx0, by1, 1, 0, reach);
+    const rightDark = edgeDarkFraction(activeMap, cw, ch, activeThreshold, bx1, by0, bx1, by1, -1, 0, reach);
 
     let role: CornerRole | null = null;
     if (topDark >= 0.7 && leftDark >= 0.7 && botDark < 0.96 && rightDark < 0.96) role = 'tl';
@@ -4041,6 +4129,17 @@ function locateFrameUncached(
   if (maxLuma - minLuma < 40) return { ok: false, reason: 'no contrast' };
   const darkThreshold = (minLuma + maxLuma) / 2;
   const achromatic = maxChroma <= ACHROMATIC_CHROMA;
+
+  const bg = borderBackground(rgba, width, height);
+  if (luma(bg.r, bg.g, bg.b) < 100) {
+    const ink = getOrComputeContrastInk(rgba, width, height);
+    if (ink) {
+      const contrastCorner = locateCornerLFrame(rgba, width, height, ink, 128, achromatic);
+      if (contrastCorner) return { ok: true, frame: contrastCorner };
+      const contrastSolid = locateSolidFrame(rgba, width, height, ink, 128);
+      if (contrastSolid.ok) return { ok: true, frame: contrastSolid.frame };
+    }
+  }
 
   const cornerL = locateCornerLFrame(rgba, width, height, lumaValues, darkThreshold, achromatic);
   const strictThreshold = minLuma + (maxLuma - minLuma) * DIM_FRAME_INK_RATIO;
@@ -5175,6 +5274,29 @@ function shapedContourPass(
     if (sampleContourLuma(midX, midY) >= darkThreshold && centroidOffset >= 0.04) {
       chevrons.push(c);
       continue;
+    }
+    // 90-degree corner L-brackets hugging a square field (field=4) can have
+    // their bounding-box midpoint land on the dark corner data cell; verify
+    // perpendicular L-arms via edgeDarkFraction so they are not dropped.
+    if (c.fill < 0.48 && aspect < 1.55 && centroidOffset >= 0.14) {
+      const sx0 = Math.max(0, Math.floor(c.bx0 / effectiveStep));
+      const sy0 = Math.max(0, Math.floor(c.by0 / effectiveStep));
+      const sx1 = Math.min(cw - 1, Math.floor(c.bx1 / effectiveStep));
+      const sy1 = Math.min(ch - 1, Math.floor(c.by1 / effectiveStep));
+      const reach = Math.max(1, Math.min(12, Math.round(Math.min(sx1 - sx0 + 1, sy1 - sy0 + 1) * 0.25)));
+      const tD = edgeDarkFraction(lumaValues, cw, ch, darkThreshold, sx0, sy0, sx1, sy0, 0, 1, reach);
+      const bD = edgeDarkFraction(lumaValues, cw, ch, darkThreshold, sx0, sy1, sx1, sy1, 0, -1, reach);
+      const lD = edgeDarkFraction(lumaValues, cw, ch, darkThreshold, sx0, sy0, sx0, sy1, 1, 0, reach);
+      const rD = edgeDarkFraction(lumaValues, cw, ch, darkThreshold, sx1, sy0, sx1, sy1, -1, 0, reach);
+      const isCornerL =
+        (tD >= 0.7 && lD >= 0.7 && bD < 0.96 && rD < 0.96) ||
+        (tD >= 0.7 && rD >= 0.7 && bD < 0.96 && lD < 0.96) ||
+        (bD >= 0.7 && lD >= 0.7 && tD < 0.96 && rD < 0.96) ||
+        (bD >= 0.7 && rD >= 0.7 && tD < 0.96 && lD < 0.96);
+      if (isCornerL) {
+        chevrons.push(c);
+        continue;
+      }
     }
     // Rotated timing ticks are centrosymmetric (centroidOffset ~0.01) while obtuse
     // octagon/triangle chevrons skew toward their apex (centroidOffset >= 0.08).

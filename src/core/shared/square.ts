@@ -37,6 +37,7 @@ import {
   renderShapedFieldSvg,
   renderTimingBarsSvg,
   resolveColours,
+  resolveSampleScale,
   roundedPolygonPath,
   sampleDualPointInto,
   samplePointScaledInto,
@@ -613,9 +614,7 @@ function locateGrid(
   }
 
   const sampleRadius = Math.max(1, cellW * 0.12);
-  const invSpanR = 255 / Math.max(1, frame.white.r - frame.black.r);
-  const invSpanG = 255 / Math.max(1, frame.white.g - frame.black.g);
-  const invSpanB = 255 / Math.max(1, frame.white.b - frame.black.b);
+  const { black: scaleBlack, invSpanR, invSpanG, invSpanB } = resolveSampleScale(frame.black, frame.white);
 
   const sampleRows = (rows: number): Float32Array => {
     const samples = new Float32Array(rows * cols * 3);
@@ -624,7 +623,7 @@ function locateGrid(
       const baseOff = row * cols * 3;
       for (let col = 0; col < cols; col++) {
         const cx = gridX + (col + 0.5) * cellW;
-        sampleScaledInto(rgba, width, height, cx, cy, sampleRadius, frame.black, invSpanR, invSpanG, invSpanB, samples, baseOff + col * 3);
+        sampleScaledInto(rgba, width, height, cx, cy, sampleRadius, scaleBlack, invSpanR, invSpanG, invSpanB, samples, baseOff + col * 3);
       }
     }
     return samples;
@@ -642,9 +641,9 @@ function locateGrid(
         if (mask && !mask[baseIdx + col]) continue;
         const cx = gridX + (col + 0.5) * cellW;
         if (fast) {
-          samplePointScaledInto(rgba, width, height, cx, cy, frame.black, invSpanR, invSpanG, invSpanB, out, written * 3);
+          samplePointScaledInto(rgba, width, height, cx, cy, scaleBlack, invSpanR, invSpanG, invSpanB, out, written * 3);
         } else {
-          sampleScaledInto(rgba, width, height, cx, cy, sampleRadius, frame.black, invSpanR, invSpanG, invSpanB, out, written * 3);
+          sampleScaledInto(rgba, width, height, cx, cy, sampleRadius, scaleBlack, invSpanR, invSpanG, invSpanB, out, written * 3);
         }
         written++;
       }
@@ -663,7 +662,7 @@ function locateGrid(
       const baseIdx = row * cols;
       for (let col = 0; col < cols; col++) {
         const cx = gridX + (col + 0.5) * cellW;
-        sampleRingAndCenterInto(rgba, width, height, cx, cy, rRad, sRad, frame.black, invSpanR, invSpanG, invSpanB, ring, centerLuma, baseIdx + col);
+        sampleRingAndCenterInto(rgba, width, height, cx, cy, rRad, sRad, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, baseIdx + col);
       }
     }
     return { ring, centerLuma };
@@ -682,9 +681,9 @@ function locateGrid(
         if (mask && !mask[baseIdx + col]) continue;
         const cx = gridX + (col + 0.5) * cellW;
         if (fast) {
-          sampleDualPointInto(rgba, width, height, cx, cy, rRad, frame.black, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
+          sampleDualPointInto(rgba, width, height, cx, cy, rRad, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
         } else {
-          sampleRingAndCenterInto(rgba, width, height, cx, cy, rRad, sRad, frame.black, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
+          sampleRingAndCenterInto(rgba, width, height, cx, cy, rRad, sRad, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
         }
       }
     }
@@ -703,7 +702,7 @@ function locateGrid(
       const baseOff = row * pocketCols * 3;
       for (let col = 0; col < pocketCols; col++) {
         const px = gridX + (col + 1) * cellW;
-        sampleScaledInto(rgba, width, height, px, py, pRad, frame.black, invSpanR, invSpanG, invSpanB, out, baseOff + col * 3);
+        sampleScaledInto(rgba, width, height, px, py, pRad, scaleBlack, invSpanR, invSpanG, invSpanB, out, baseOff + col * 3);
       }
     }
     return out;
@@ -721,7 +720,7 @@ function locateGrid(
       const baseIdx = row * pocketCols;
       for (let col = 0; col < pocketCols; col++) {
         const px = gridX + (col + 1) * cellW;
-        sampleRingAndCenterInto(rgba, width, height, px, py, prRad, psRad, frame.black, invSpanR, invSpanG, invSpanB, ring, centerLuma, baseIdx + col);
+        sampleRingAndCenterInto(rgba, width, height, px, py, prRad, psRad, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, baseIdx + col);
       }
     }
     return { ring, centerLuma };
@@ -801,9 +800,7 @@ function locateFramelessGrid(
   }
 
   const sampleRadius = Math.max(1, cellW * 0.12);
-  const invSpanR = 255 / Math.max(1, white.r - black.r);
-  const invSpanG = 255 / Math.max(1, white.g - black.g);
-  const invSpanB = 255 / Math.max(1, white.b - black.b);
+  const { black: scaleBlack, invSpanR, invSpanG, invSpanB } = resolveSampleScale(black, white);
 
   const sampleRows = (rows: number): Float32Array => {
     const samples = new Float32Array(rows * cols * 3);
@@ -812,7 +809,7 @@ function locateFramelessGrid(
       const baseOff = row * cols * 3;
       for (let col = 0; col < cols; col++) {
         const cx = gridX + (col + 0.5) * cellW;
-        sampleScaledInto(rgba, width, height, cx, cy, sampleRadius, black, invSpanR, invSpanG, invSpanB, samples, baseOff + col * 3);
+        sampleScaledInto(rgba, width, height, cx, cy, sampleRadius, scaleBlack, invSpanR, invSpanG, invSpanB, samples, baseOff + col * 3);
       }
     }
     return samples;
@@ -828,11 +825,82 @@ function locateFramelessGrid(
       for (let col = 0; col < cols && written < limit; col++) {
         if (mask && !mask[baseIdx + col]) continue;
         const cx = gridX + (col + 0.5) * cellW;
-        sampleScaledInto(rgba, width, height, cx, cy, sampleRadius, black, invSpanR, invSpanG, invSpanB, out, written * 3);
+        sampleScaledInto(rgba, width, height, cx, cy, sampleRadius, scaleBlack, invSpanR, invSpanG, invSpanB, out, written * 3);
         written++;
       }
     }
     return written === limit ? out : out.subarray(0, written * 3);
+  };
+
+  const rRad = Math.max(1.5, cellW * 0.24);
+  const sRad = Math.max(1, cellW * 0.06);
+  const sampleDualRows = (rows: number) => {
+    const ring = new Float32Array(rows * cols * 3);
+    const centerLuma = new Float32Array(rows * cols);
+    for (let row = 0; row < rows; row++) {
+      const cy = latticeTop + (row + 0.5) * cellW;
+      const baseIdx = row * cols;
+      for (let col = 0; col < cols; col++) {
+        const cx = gridX + (col + 0.5) * cellW;
+        sampleRingAndCenterInto(rgba, width, height, cx, cy, rRad, sRad, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, baseIdx + col);
+      }
+    }
+    return { ring, centerLuma };
+  };
+  const sampleDualHeader = (rows: number, mask?: Uint8Array) => {
+    const fast = isFastScanActive();
+    const limit = Math.min(MAX_HEADER_CELLS / 2, rows * cols);
+    const ring = new Float32Array(limit * 3);
+    const centerLuma = new Float32Array(limit);
+    let written = 0;
+    for (let row = 0; row < rows && written < limit; row++) {
+      const cy = latticeTop + (row + 0.5) * cellW;
+      const baseIdx = row * cols;
+      for (let col = 0; col < cols && written < limit; col++) {
+        if (mask && !mask[baseIdx + col]) continue;
+        const cx = gridX + (col + 0.5) * cellW;
+        if (fast) {
+          sampleDualPointInto(rgba, width, height, cx, cy, rRad, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
+        } else {
+          sampleRingAndCenterInto(rgba, width, height, cx, cy, rRad, sRad, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
+        }
+      }
+    }
+    return written === limit
+      ? { ring, centerLuma }
+      : { ring: ring.subarray(0, written * 3), centerLuma: centerLuma.subarray(0, written) };
+  };
+  const samplePocketRows = (rows: number): Float32Array => {
+    const pocketRows = Math.max(0, rows - 1);
+    const pocketCols = Math.max(0, cols - 1);
+    const out = new Float32Array(pocketRows * pocketCols * 3);
+    const pRad = Math.max(1, cellW * 0.08);
+    for (let row = 0; row < pocketRows; row++) {
+      const py = latticeTop + (row + 1) * cellW;
+      const baseOff = row * pocketCols * 3;
+      for (let col = 0; col < pocketCols; col++) {
+        const px = gridX + (col + 1) * cellW;
+        sampleScaledInto(rgba, width, height, px, py, pRad, scaleBlack, invSpanR, invSpanG, invSpanB, out, baseOff + col * 3);
+      }
+    }
+    return out;
+  };
+  const sampleDualPocketRows = (rows: number) => {
+    const pocketRows = Math.max(0, rows - 1);
+    const pocketCols = Math.max(0, cols - 1);
+    const ring = new Float32Array(pocketRows * pocketCols * 3);
+    const centerLuma = new Float32Array(pocketRows * pocketCols);
+    const prRad = Math.max(1.2, cellW * 0.11);
+    const psRad = Math.max(1, cellW * 0.02);
+    for (let row = 0; row < pocketRows; row++) {
+      const py = latticeTop + (row + 1) * cellW;
+      const baseIdx = row * pocketCols;
+      for (let col = 0; col < pocketCols; col++) {
+        const px = gridX + (col + 1) * cellW;
+        sampleRingAndCenterInto(rgba, width, height, px, py, prRad, psRad, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, baseIdx + col);
+      }
+    }
+    return { ring, centerLuma };
   };
 
   const result = {
@@ -846,6 +914,10 @@ function locateFramelessGrid(
       legacyLayout: legacy,
       sample: sampleRows,
       sampleHeader,
+      sampleDual: sampleDualRows,
+      sampleDualHeader,
+      samplePockets: samplePocketRows,
+      sampleDualPockets: sampleDualPocketRows,
     },
   };
   cache?.grids.set(gridCacheKey, result);
@@ -900,11 +972,11 @@ function attemptSquareGrid(
     }
     return h;
   };
-  const getDualHeader = (rows: number) => {
-    const k = `${grid.key}:dh:${rows}`;
+  const getDualHeader = (rows: number, field: LatticeField, mask?: Uint8Array) => {
+    const k = `${grid.key}:dh:${field}:${rows}`;
     let h = dualHeaders.get(k);
     if (!h && grid.sampleDualHeader) {
-      h = grid.sampleDualHeader(rows);
+      h = grid.sampleDualHeader(rows, mask);
       dualHeaders.set(k, h);
     }
     return h;
@@ -919,11 +991,7 @@ function attemptSquareGrid(
     return d;
   };
 
-  const whiteChroma = grid.white
-    ? Math.max(grid.white.r, grid.white.g, grid.white.b) -
-      Math.min(grid.white.r, grid.white.g, grid.white.b)
-    : 0;
-  const passes = fast ? [false] : whiteChroma > 18 ? [false, true] : [false];
+  const passes = fast ? [false] : [false, true];
 
   for (const useAdaptive of passes) {
     for (const { rows, field } of attempts) {
@@ -936,31 +1004,35 @@ function attemptSquareGrid(
           const kept = mask ? compactSamples(samples, mask) : samples;
           const outcome = attemptDecode(kept, rows, grid.cols, false);
           if (outcome.ok) return outcome;
-          if (field === 'rect' && grid.samplePockets) {
+          if (grid.samplePockets) {
             const pKey = `${grid.key}:p:${rows}`;
             let pockets = fullRows.get(pKey);
             if (!pockets) {
               pockets = grid.samplePockets(rows);
               fullRows.set(pKey, pockets);
             }
-            const combined = new Float32Array(kept.length + pockets.length);
+            const pMask = mask ? squarePocketMask(rows, grid.cols, field) : null;
+            const keptPockets = pMask ? compactSamples(pockets, pMask) : pockets;
+            const combined = new Float32Array(kept.length + keptPockets.length);
             combined.set(kept, 0);
-            combined.set(pockets, kept.length);
+            combined.set(keptPockets, kept.length);
             const pocketOutcome = attemptDecode(combined, rows, grid.cols, !fast);
             if (pocketOutcome.ok) return pocketOutcome;
           }
         }
-        if (field === 'rect' && grid.sampleDual && grid.sampleDualHeader) {
+        if (grid.sampleDual && grid.sampleDualHeader) {
           const runDual =
             !fast ||
             (() => {
-              const dh = getDualHeader(rows);
+              const dh = getDualHeader(rows, field, mask);
               return Boolean(dh && headerMatchesAnyDualCandidate(dh.ring, dh.centerLuma, rows, grid.cols));
             })();
           if (runDual) {
             const dual = getDual(rows);
             if (dual) {
-              const dualOutcome = decodeDualSamples(dual.ring, dual.centerLuma, rows, grid.cols, !fast);
+              const keptRing = mask ? compactSamples(dual.ring, mask) : dual.ring;
+              const keptLuma = mask ? compactLumas(dual.centerLuma, mask) : dual.centerLuma;
+              const dualOutcome = decodeDualSamples(keptRing, keptLuma, rows, grid.cols, !fast);
               if (dualOutcome.ok) return dualOutcome;
               if (grid.sampleDualPockets) {
                 const dpKey = `${grid.key}:dp:${rows}`;
@@ -969,12 +1041,15 @@ function attemptSquareGrid(
                   pDual = grid.sampleDualPockets(rows);
                   duals.set(dpKey, pDual);
                 }
-                const combRing = new Float32Array(dual.ring.length + pDual.ring.length);
-                combRing.set(dual.ring, 0);
-                combRing.set(pDual.ring, dual.ring.length);
-                const combLuma = new Float32Array(dual.centerLuma.length + pDual.centerLuma.length);
-                combLuma.set(dual.centerLuma, 0);
-                combLuma.set(pDual.centerLuma, dual.centerLuma.length);
+                const pMask = mask ? squarePocketMask(rows, grid.cols, field) : null;
+                const keptPRing = pMask ? compactSamples(pDual.ring, pMask) : pDual.ring;
+                const keptPLuma = pMask ? compactLumas(pDual.centerLuma, pMask) : pDual.centerLuma;
+                const combRing = new Float32Array(keptRing.length + keptPRing.length);
+                combRing.set(keptRing, 0);
+                combRing.set(keptPRing, keptRing.length);
+                const combLuma = new Float32Array(keptLuma.length + keptPLuma.length);
+                combLuma.set(keptLuma, 0);
+                combLuma.set(keptPLuma, keptLuma.length);
                 const bothOutcome = decodeDualSamples(combRing, combLuma, rows, grid.cols, !fast);
                 if (bothOutcome.ok) return bothOutcome;
               }
@@ -1019,8 +1094,7 @@ export function decodeSquareBarcodeDetailed(
       const colCands = (fast ? [0, 1, -1] : [0, 1, -1, 2, -2])
         .map((d) => cols + d)
         .filter((c) => c >= 4 && c <= 128);
-      const whiteChroma = Math.max(white.r, white.g, white.b) - Math.min(white.r, white.g, white.b);
-      const passes = fast ? [false] : whiteChroma > 18 ? [false, true] : [false];
+      const passes = fast ? [false] : [false, true];
       const localHeaders = new Map<string, Float32Array>();
       const localRows = new Map<string, Float32Array>();
       const localDualHeaders = new Map<string, { readonly ring: Float32Array; readonly centerLuma: Float32Array }>();
@@ -1031,9 +1105,7 @@ export function decodeSquareBarcodeDetailed(
       const dualHeaders = cache?.dualHeaders ?? localDualHeaders;
       const duals = cache?.duals ?? localDuals;
       const scales = cache?.scales ?? localScales;
-      const invSpanR = 255 / Math.max(1, white.r - black.r);
-      const invSpanG = 255 / Math.max(1, white.g - black.g);
-      const invSpanB = 255 / Math.max(1, white.b - black.b);
+      const { black: scaleBlack, invSpanR, invSpanG, invSpanB } = resolveSampleScale(black, white);
       const reasons: string[] = [];
 
       const getScale = (field: Exclude<LatticeField, 'rect'>, rows: number, gridCols: number): number | null => {
@@ -1082,9 +1154,9 @@ export function decodeSquareBarcodeDetailed(
             if (!mask[row * gridCols + col]) continue;
             const sx = gridX + (col + 0.5) * cellW;
             if (fast) {
-              samplePointScaledInto(rgba, width, height, sx, sy, black, invSpanR, invSpanG, invSpanB, out, written * 3);
+              samplePointScaledInto(rgba, width, height, sx, sy, scaleBlack, invSpanR, invSpanG, invSpanB, out, written * 3);
             } else {
-              sampleScaledInto(rgba, width, height, sx, sy, sampleRadius, black, invSpanR, invSpanG, invSpanB, out, written * 3);
+              sampleScaledInto(rgba, width, height, sx, sy, sampleRadius, scaleBlack, invSpanR, invSpanG, invSpanB, out, written * 3);
             }
             written++;
           }
@@ -1106,7 +1178,7 @@ export function decodeSquareBarcodeDetailed(
           const baseOff = row * gridCols * 3;
           for (let col = 0; col < gridCols; col++) {
             const sx = gridX + (col + 0.5) * cellW;
-            sampleScaledInto(rgba, width, height, sx, sy, sampleRadius, black, invSpanR, invSpanG, invSpanB, out, baseOff + col * 3);
+            sampleScaledInto(rgba, width, height, sx, sy, sampleRadius, scaleBlack, invSpanR, invSpanG, invSpanB, out, baseOff + col * 3);
           }
         }
         return out;
@@ -1133,9 +1205,9 @@ export function decodeSquareBarcodeDetailed(
             if (!mask[row * gridCols + col]) continue;
             const sx = gridX + (col + 0.5) * cellW;
             if (fast) {
-              sampleDualPointInto(rgba, width, height, sx, sy, rRad, black, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
+              sampleDualPointInto(rgba, width, height, sx, sy, rRad, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
             } else {
-              sampleRingAndCenterInto(rgba, width, height, sx, sy, rRad, sRad, black, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
+              sampleRingAndCenterInto(rgba, width, height, sx, sy, rRad, sRad, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, written++);
             }
           }
         }
@@ -1187,14 +1259,14 @@ export function decodeSquareBarcodeDetailed(
                     const baseOff = r * pCols * 3;
                     for (let c = 0; c < pCols; c++) {
                       const px = gridX + (c + 1) * cellW;
-                      sampleScaledInto(rgba, width, height, px, py, pRad, black, invSpanR, invSpanG, invSpanB, pocketSamples, baseOff + c * 3);
+                      sampleScaledInto(rgba, width, height, px, py, pRad, scaleBlack, invSpanR, invSpanG, invSpanB, pocketSamples, baseOff + c * 3);
                     }
                   }
                   const keptPockets = compactSamples(pocketSamples, pMask);
                   const combined = new Float32Array(kept.length + keptPockets.length);
                   combined.set(kept, 0);
                   combined.set(keptPockets, kept.length);
-                  const pOut = attemptDecode(combined, rows, gridCols, !fast && whiteChroma > 18);
+                  const pOut = attemptDecode(combined, rows, gridCols, !fast);
                   if (pOut.ok) return pOut;
                 }
               }
@@ -1234,7 +1306,7 @@ export function decodeSquareBarcodeDetailed(
                 const baseIdx = row * gridCols;
                 for (let col = 0; col < gridCols; col++) {
                   const sx = gridX + (col + 0.5) * cellW;
-                  sampleRingAndCenterInto(rgba, width, height, sx, sy, rRad, sRad, black, invSpanR, invSpanG, invSpanB, ring, centerLuma, baseIdx + col);
+                  sampleRingAndCenterInto(rgba, width, height, sx, sy, rRad, sRad, scaleBlack, invSpanR, invSpanG, invSpanB, ring, centerLuma, baseIdx + col);
                 }
               }
               dual = { ring, centerLuma };
@@ -1242,7 +1314,7 @@ export function decodeSquareBarcodeDetailed(
             }
             const keptRing = compactSamples(dual.ring, mask);
             const keptLuma = compactLumas(dual.centerLuma, mask);
-            const dualOutcome = decodeDualSamples(keptRing, keptLuma, rows, gridCols, !fast && whiteChroma > 18);
+            const dualOutcome = decodeDualSamples(keptRing, keptLuma, rows, gridCols, !fast);
             if (dualOutcome.ok) return dualOutcome;
             const pMask = squarePocketMask(rows, gridCols, field);
             if (pMask) {
@@ -1257,7 +1329,7 @@ export function decodeSquareBarcodeDetailed(
                 const baseIdx = r * pCols;
                 for (let c = 0; c < pCols; c++) {
                   const px = gridX + (c + 1) * cellW;
-                  sampleRingAndCenterInto(rgba, width, height, px, py, prRad, psRad, black, invSpanR, invSpanG, invSpanB, pRing, pLuma, baseIdx + c);
+                  sampleRingAndCenterInto(rgba, width, height, px, py, prRad, psRad, scaleBlack, invSpanR, invSpanG, invSpanB, pRing, pLuma, baseIdx + c);
                 }
               }
               const keptPRing = compactSamples(pRing, pMask);
@@ -1268,7 +1340,7 @@ export function decodeSquareBarcodeDetailed(
               const combLuma = new Float32Array(keptLuma.length + keptPLuma.length);
               combLuma.set(keptLuma, 0);
               combLuma.set(keptPLuma, keptLuma.length);
-              const bothOut = decodeDualSamples(combRing, combLuma, rows, gridCols, !fast && whiteChroma > 18);
+              const bothOut = decodeDualSamples(combRing, combLuma, rows, gridCols, !fast);
               if (bothOut.ok) return bothOut;
             }
           }
