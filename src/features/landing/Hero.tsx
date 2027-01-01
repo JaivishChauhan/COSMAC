@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { Sparkles } from "lucide-react";
 import GlareHover from "@/components/GlareHover";
 import CurvedLoop from "@/components/CurvedLoop";
+import { shouldReduceEffects } from "@/utils/devicePerf";
 import {
   DEFAULT_CONFIG,
   PALETTE_PRESETS,
@@ -126,30 +127,56 @@ function buildPresetCard(def: PresetDef, slot: Slot): ShowcaseCard | null {
   }
 }
 
-const FRONT_CARDS = FRONT_DEFS.map((def, index) => buildPresetCard(def, SLOTS[index + 1]));
-const BACK_CARDS = BACK_DEFS.map((def, index) => buildPresetCard(def, SLOTS[index]));
+let frontCardsCache: (ShowcaseCard | null)[] | null = null;
+let backCardsCache: (ShowcaseCard | null)[] | null = null;
 
-function CardFace({ card, side }: { card: ShowcaseCard; side: "front" | "back" }) {
+function getFrontCards(): (ShowcaseCard | null)[] {
+  if (!frontCardsCache) {
+    frontCardsCache = FRONT_DEFS.map((def, index) => buildPresetCard(def, SLOTS[index + 1]));
+  }
+  return frontCardsCache;
+}
+
+function getBackCards(): (ShowcaseCard | null)[] {
+  if (!backCardsCache) {
+    backCardsCache = BACK_DEFS.map((def, index) => buildPresetCard(def, SLOTS[index]));
+  }
+  return backCardsCache;
+}
+
+function CardFace({
+  card,
+  side,
+  enableGlare,
+}: {
+  card: ShowcaseCard;
+  side: "front" | "back";
+  enableGlare: boolean;
+}) {
   return (
     <span className={`showcase-card__face showcase-card__face--${side}`}>
       <span className="showcase-card__frame">
         <span className="showcase-card__media">
-          <GlareHover
-            width="100%"
-            height="100%"
-            borderRadius="inherit"
-            borderColor="transparent"
-            background="transparent"
-            glareColor="#ffffff"
-            glareOpacity={0.28}
-            glareAngle={-35}
-            glareSize={36}
-            variant="sheen"
-            transitionDuration={720}
-            rimGlint={false}
-          >
+          {enableGlare ? (
+            <GlareHover
+              width="100%"
+              height="100%"
+              borderRadius="inherit"
+              borderColor="transparent"
+              background="transparent"
+              glareColor="#ffffff"
+              glareOpacity={0.28}
+              glareAngle={-35}
+              glareSize={36}
+              variant="sheen"
+              transitionDuration={720}
+              rimGlint={false}
+            >
+              <img src={card.src} alt="" width={800} height={800} draggable={false} decoding="async" />
+            </GlareHover>
+          ) : (
             <img src={card.src} alt="" width={800} height={800} draggable={false} decoding="async" />
-          </GlareHover>
+          )}
         </span>
         <span className="showcase-card__footer">
           <span className="showcase-card__caption">{card.caption}</span>
@@ -179,6 +206,9 @@ function ArrowRight() {
 }
 
 export function Hero({ jump, onStartTour, config, outcome }: HeroProps) {
+  const [reduceEffects] = useState(shouldReduceEffects);
+  const frontCards = useMemo(() => getFrontCards(), []);
+  const [backCards, setBackCards] = useState<(ShowcaseCard | null)[] | null>(() => backCardsCache);
   const [cardState, setCardState] = useState<readonly CardState[]>(() =>
     SLOTS.map(() => ({ flipped: false, touched: false })),
   );
@@ -189,15 +219,32 @@ export function Hero({ jump, onStartTour, config, outcome }: HeroProps) {
   const rotatorRef = useRef<HTMLSpanElement>(null);
   const activeTaglineRef = useRef<HTMLSpanElement>(null);
 
+  const ensureBackCards = () => {
+    if (!backCards) setBackCards(getBackCards());
+  };
+
   useEffect(() => {
-    if (taglinePaused) return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (backCards) return;
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setBackCards(getBackCards()), { timeout: 2500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => setBackCards(getBackCards()), 800);
+    return () => window.clearTimeout(timer);
+  }, [backCards]);
+
+  useEffect(() => {
+    if (taglinePaused || reduceEffects) return;
     const timer = window.setInterval(() => {
       if (document.hidden) return;
       setTaglineIndex((prev) => (prev + 1) % HERO_TAGLINES.length);
     }, TAGLINE_ROTATE_MS);
     return () => window.clearInterval(timer);
-  }, [taglinePaused]);
+  }, [taglinePaused, reduceEffects]);
 
   useLayoutEffect(() => {
     const activeEl = activeTaglineRef.current;
@@ -225,20 +272,22 @@ export function Hero({ jump, onStartTour, config, outcome }: HeroProps) {
     return {
       caption: `${fieldLabel(config.field)} · ${paletteLabel(config)}`,
       detail: `${config.colours} col · EC ${config.ecLevel}`,
-      src: liveSvg ? svgUrl(liveSvg) : (FRONT_CARDS[0]?.src ?? ""),
+      src: liveSvg ? svgUrl(liveSvg) : (frontCards[0]?.src ?? ""),
       ...SLOTS[0],
     };
-  }, [config, outcome.result]);
+  }, [config, outcome.result, frontCards]);
 
   const activateCard = (index: number) => {
+    ensureBackCards();
     if (activeRef.current === index) return;
     activeRef.current = index;
     setActiveIndex(index);
   };
 
   const toggleCard = (index: number) => {
+    ensureBackCards();
     const cards = cardsRef.current?.querySelectorAll<HTMLElement>(".showcase-card");
-    if (cards && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (cards && !reduceEffects) {
       cards.forEach((card, item) => {
         if (item === index) return;
         const offset = item - index;
@@ -351,8 +400,8 @@ export function Hero({ jump, onStartTour, config, outcome }: HeroProps) {
         aria-label="Symbol showcase. Click a card to flip it to another symbol."
       >
         {SLOTS.map((slot, index) => {
-          const front = index === 0 ? liveCard : FRONT_CARDS[index - 1];
-          const back = BACK_CARDS[index];
+          const front = index === 0 ? liveCard : frontCards[index - 1];
+          const back = backCards?.[index] ?? null;
           if (!front) return null;
           const state = cardState[index];
           const flipped = state.flipped && Boolean(back);
@@ -382,7 +431,6 @@ export function Hero({ jump, onStartTour, config, outcome }: HeroProps) {
               aria-label={`${visible.caption}. ${visible.detail}.${
                 next ? ` Flip to ${next.caption}.` : ""
               }`}
-              disabled={!back}
               onPointerEnter={() => activateCard(index)}
               onFocus={() => activateCard(index)}
               onClick={() => {
@@ -392,8 +440,8 @@ export function Hero({ jump, onStartTour, config, outcome }: HeroProps) {
             >
               <span className="showcase-card__lift" aria-hidden="true">
                 <span className="showcase-card__inner">
-                  <CardFace card={front} side="front" />
-                  {back ? <CardFace card={back} side="back" /> : null}
+                  <CardFace card={front} side="front" enableGlare={!reduceEffects} />
+                  {back ? <CardFace card={back} side="back" enableGlare={!reduceEffects} /> : null}
                 </span>
               </span>
             </button>
@@ -406,18 +454,18 @@ export function Hero({ jump, onStartTour, config, outcome }: HeroProps) {
           marqueeText="CONFIGURABLE SHAPE MULTI-COLOR ARRAY CODE"
           separator="✦"
           separatorColor="currentColor"
-          speed={3.3}
+          speed={reduceEffects ? 0 : 3.3}
           shape="line"
           curveAmount={0}
           direction="left"
-          interactive
+          interactive={!reduceEffects}
           pauseOnHover
           fontSize={52}
           fontWeight={600}
           letterSpacing={2}
           edgeFade={0.15}
           outline
-          scrollBoost={4}
+          scrollBoost={reduceEffects ? 0 : 4}
         />
       </div>
     </>

@@ -107,8 +107,6 @@ export function Decoder() {
   };
 
   useEffect(() => {
-    const worker = createWorker();
-    workerRef.current = worker;
     return () => {
       for (const [, pending] of pendingRef.current) {
         window.clearTimeout(pending.timer);

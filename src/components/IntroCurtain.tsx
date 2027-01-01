@@ -3,10 +3,12 @@ import animatedLogo from "@/assets/logo-animated.svg?raw";
 import { BubbleText } from "./BubbleText";
 import { NeonSignal } from "./NeonSignal";
 import { cosmacNeonProps } from "./cosmacNeon";
+import { shouldReduceEffects } from "@/utils/devicePerf";
 
 // Matches logo-animated.svg: slowColorSpread runs 0.85s delay + 2.1s duration (2.95s) + brief settle.
 const INTRO_HOLD_MS = 3200;
 const INTRO_EXIT_MS = 480;
+const INTRO_SEEN_KEY = "cosmac-intro-seen";
 
 interface IntroCurtainProps {
   onRevealStart?: () => void;
@@ -14,13 +16,26 @@ interface IntroCurtainProps {
 
 function shouldSkipIntro(): boolean {
   if (typeof window === "undefined") return true;
-  return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  if (shouldReduceEffects()) return true;
+  try {
+    return window.sessionStorage.getItem(INTRO_SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markIntroSeen(): void {
+  try {
+    window.sessionStorage.setItem(INTRO_SEEN_KEY, "1");
+  } catch {
+    // Storage may be blocked in restricted browsing modes.
+  }
 }
 
 /**
- * Full-screen COSMAC logo reveal that plays the complete animated mark on every
- * load, lifts cleanly to reveal the hex-grid ripple underneath, and can be
- * skipped on click or dismissal key.
+ * Full-screen COSMAC logo reveal that plays once per session on capable
+ * devices, skips immediately on low-end/reduced-motion devices or repeat loads
+ * to preserve LCP, and can be dismissed on click or key press.
  */
 export function IntroCurtain({ onRevealStart }: IntroCurtainProps) {
   const [phase, setPhase] = useState<"visible" | "leaving" | "done">(() =>
@@ -29,6 +44,7 @@ export function IntroCurtain({ onRevealStart }: IntroCurtainProps) {
 
   useEffect(() => {
     if (phase === "done") return;
+    markIntroSeen();
 
     const startExit = () => {
       setPhase((current) => {

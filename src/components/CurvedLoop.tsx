@@ -277,7 +277,7 @@ const CurvedLoop: FC<CurvedLoopProps> = ({
 
     const tick = (now: number) => {
       frame = 0;
-      if (!visible) return;
+      if (!visible || document.hidden) return;
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
       const scroll = scrollRef.current;
@@ -300,23 +300,29 @@ const CurvedLoop: FC<CurvedLoopProps> = ({
       frame = requestAnimationFrame(tick);
     };
 
+    const resume = () => {
+      if (visible && !document.hidden && !frame) {
+        last = 0;
+        scrollRef.current.level = 0;
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
     const observer =
       typeof IntersectionObserver !== 'undefined'
         ? new IntersectionObserver(([entry]) => {
             visible = entry.isIntersecting;
-            if (visible && !frame) {
-              last = 0;
-              scrollRef.current.level = 0;
-              frame = requestAnimationFrame(tick);
-            }
+            resume();
           })
         : null;
     if (observer && jacketRef.current) observer.observe(jacketRef.current);
+    document.addEventListener('visibilitychange', resume);
     frame = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(frame);
       observer?.disconnect();
+      document.removeEventListener('visibilitychange', resume);
     };
   }, [ready]);
 

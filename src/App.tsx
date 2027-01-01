@@ -9,16 +9,15 @@ import {
   type SetStateAction,
 } from "react";
 import Lenis from "lenis";
-import { Decoder } from "@/features/decoder/Decoder";
 import { Hero } from "@/features/landing/Hero";
+import { LazySection } from "@/features/landing/LazySection";
 import {
   DEFAULT_CONFIG,
   encodeSymbolOutcome,
   type SymbolConfig,
 } from "@/features/studio/cosmac";
-import { Customise, type ControlTab } from "@/features/studio/Customise";
+import type { ControlTab } from "@/features/studio/Customise";
 import { buildStudioTour } from "@/features/studio/studioWalkthrough";
-import { StudioTour } from "@/features/studio/StudioTour";
 import animatedLogo from "@/assets/logo-animated.svg?raw";
 import ShapeGrid, { type ShapeGridHandle } from "@/components/ShapeGrid";
 import {
@@ -32,9 +31,20 @@ import { OverlayScrollbar } from "@/components/OverlayScrollbar";
 import { IntroCurtain } from "@/components/IntroCurtain";
 import { useLogoReplay } from "@/components/useLogoReplay";
 import ClickSpark from "@/components/ClickSpark/ClickSpark";
-import ParticleText from "@/components/ParticleText";
 import SpecularButton from "@/components/SpecularButton";
-import TechText from "@/components/TechText";
+import { isTouchPrimaryDevice, shouldReduceEffects } from "@/utils/devicePerf";
+
+const Customise = lazy(() =>
+  import("@/features/studio/Customise").then((module) => ({ default: module.Customise })),
+);
+const Decoder = lazy(() =>
+  import("@/features/decoder/Decoder").then((module) => ({ default: module.Decoder })),
+);
+const StudioTour = lazy(() =>
+  import("@/features/studio/StudioTour").then((module) => ({ default: module.StudioTour })),
+);
+const ParticleText = lazy(() => import("@/components/ParticleText"));
+const TechText = lazy(() => import("@/components/TechText"));
 
 function SocialIcon({ id }: { id: (typeof AUTHOR_SOCIALS)[number]["id"] }) {
   if (id === "github") {
@@ -295,14 +305,43 @@ export function App() {
   };
   const [route, setRoute] = useState<Route>(readRoute);
   const [initialTheme] = useState<Theme>(readTheme);
+  const [reduceEffects] = useState(shouldReduceEffects);
+  const [touchPrimary] = useState(isTouchPrimaryDevice);
   const themeRef = useRef<Theme>(initialTheme);
   const hexRef = useRef<ShapeGridHandle>(null);
   const lenisRef = useRef<Lenis | null>(null);
+  const footerRef = useRef<HTMLElement>(null);
+  const [footerVisualsReady, setFooterVisualsReady] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
+  const [shownSections, setShownSections] = useState<Record<string, boolean>>({});
+
+  const revealSection = (id: string) => {
+    setShownSections((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+  };
 
   const { logoRun, replayLogo } = useLogoReplay();
 
   useEffect(() => {
+    if (reduceEffects || footerVisualsReady) return undefined;
+    const footer = footerRef.current;
+    if (!footer || typeof IntersectionObserver === "undefined") {
+      setFooterVisualsReady(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        setFooterVisualsReady(true);
+      },
+      { rootMargin: "300px 0px" },
+    );
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, [reduceEffects, footerVisualsReady]);
+
+  useEffect(() => {
+    if (touchPrimary || reduceEffects) return undefined;
     const lenis = new Lenis({
       autoRaf: true,
       smoothWheel: true,
@@ -330,7 +369,7 @@ export function App() {
       lenisRef.current = null;
       lenis.destroy();
     };
-  }, []);
+  }, [touchPrimary, reduceEffects]);
 
   useEffect(() => {
     if (route !== "home") return;
@@ -436,6 +475,9 @@ export function App() {
       jumpSeq.current = 0;
       navigateTo("/how-it-works");
       return;
+    }
+    if (id === "customise" || id === "decoder") {
+      revealSection(id);
     }
     const seq = ++jumpSeq.current;
 
@@ -692,14 +734,14 @@ export function App() {
           lineColor={HEX_THEME[themeRef.current].line}
           surfaceColor={HEX_THEME[themeRef.current].surface}
           inkColor={HEX_THEME[themeRef.current].ink}
-          hoverColor={route === "knowledge" ? "transparent" : "#ff4d00"}
-          rainbow={route !== "knowledge"}
-          fillOpacity={route === "knowledge" ? 0 : 0.12}
-          radius={route === "knowledge" ? 0 : 4.5}
-          trail={route === "knowledge" ? 0 : 0.5}
+          hoverColor={route === "knowledge" || reduceEffects ? "transparent" : "#ff4d00"}
+          rainbow={route !== "knowledge" && !reduceEffects}
+          fillOpacity={route === "knowledge" || reduceEffects ? 0 : 0.12}
+          radius={route === "knowledge" || reduceEffects ? 0 : 4.5}
+          trail={route === "knowledge" || reduceEffects ? 0 : 0.5}
           glow={0}
           fade={0}
-          intro
+          intro={!reduceEffects}
           clickCascade={false}
           dpr={1}
         />
@@ -764,54 +806,64 @@ export function App() {
         </div>
       </header>
 
-      <ClickSpark
-        sparkColor={["#ff4d00", "#ff8a4c"]}
-        sparkSize={8}
-        sparkRadius={22}
-        sparkCount={7}
-        duration={360}
-        shape="streak"
-        glow={0.12}
-      >
-        <main id="main">
-        {route === "how-it-works" ? (
-          <Suspense fallback={<RouteLoading />}>
-            <Spec />
-          </Suspense>
-        ) : route === "knowledge" ? (
-          <Suspense fallback={<RouteLoading />}>
-            <KnowledgePage />
-          </Suspense>
-        ) : route === "about" ? (
-          <Suspense fallback={<RouteLoading />}>
-            <AboutPage />
-          </Suspense>
-        ) : route === "changelog" ? (
-          <Suspense fallback={<RouteLoading />}>
-            <ChangelogPage />
-          </Suspense>
-        ) : route === "privacy" ? (
-          <Suspense fallback={<RouteLoading />}>
-            <PrivacyPage />
-          </Suspense>
-        ) : route === "terms" ? (
-          <Suspense fallback={<RouteLoading />}>
-            <TermsPage />
-          </Suspense>
-        ) : route === "trademark" ? (
-          <Suspense fallback={<RouteLoading />}>
-            <TrademarkPage />
-          </Suspense>
-        ) : (
-          <Home
-            jump={jump}
-            config={config}
-            setConfig={updateConfig}
-            restoreStoredConfig={!configDirtyRef.current}
-          />
-        )}
-        </main>
-      </ClickSpark>
+      {(() => {
+        const mainContent = (
+          <main id="main">
+            {route === "how-it-works" ? (
+              <Suspense fallback={<RouteLoading />}>
+                <Spec />
+              </Suspense>
+            ) : route === "knowledge" ? (
+              <Suspense fallback={<RouteLoading />}>
+                <KnowledgePage />
+              </Suspense>
+            ) : route === "about" ? (
+              <Suspense fallback={<RouteLoading />}>
+                <AboutPage />
+              </Suspense>
+            ) : route === "changelog" ? (
+              <Suspense fallback={<RouteLoading />}>
+                <ChangelogPage />
+              </Suspense>
+            ) : route === "privacy" ? (
+              <Suspense fallback={<RouteLoading />}>
+                <PrivacyPage />
+              </Suspense>
+            ) : route === "terms" ? (
+              <Suspense fallback={<RouteLoading />}>
+                <TermsPage />
+              </Suspense>
+            ) : route === "trademark" ? (
+              <Suspense fallback={<RouteLoading />}>
+                <TrademarkPage />
+              </Suspense>
+            ) : (
+              <Home
+                jump={jump}
+                config={config}
+                setConfig={updateConfig}
+                restoreStoredConfig={!configDirtyRef.current}
+                shownSections={shownSections}
+                onRevealSection={revealSection}
+              />
+            )}
+          </main>
+        );
+        if (reduceEffects) return mainContent;
+        return (
+          <ClickSpark
+            sparkColor={["#ff4d00", "#ff8a4c"]}
+            sparkSize={8}
+            sparkRadius={22}
+            sparkCount={7}
+            duration={360}
+            shape="streak"
+            glow={0.12}
+          >
+            {mainContent}
+          </ClickSpark>
+        );
+      })()}
 
       <OverlayScrollbar />
 
@@ -849,7 +901,7 @@ export function App() {
         </a>
       </nav>
 
-      <footer className="footer">
+      <footer className="footer" ref={footerRef}>
         <div className="footer-grid">
           <div className="footer-brand">
             <a className="footer-wordmark" href="/" aria-label="COSMAC home">
@@ -937,25 +989,55 @@ export function App() {
           <div className="footer-cosmac-block">
             <span className="footer-made-by-label">© 2026 · ™ v1.0</span>
             <div className="footer-cosmac-mark">
-              <TechText
-                text="COSMAC"
-                fontFamily="'Space Grotesk', system-ui, sans-serif"
-                fontWeight={700}
-                fontSize={44}
-                letterSpacing={-0.02}
-                align="center"
-                color="currentColor"
-                accentColor="#ff4d00"
-                reveal="letter"
-                dashLength={3}
-                dashGap={2}
-                strokeWidth={1.2}
-                specks={12}
-                labels={false}
-                intro="none"
-                clickKick
-                guides={false}
-              />
+              {footerVisualsReady && !reduceEffects ? (
+                <Suspense
+                  fallback={
+                    <span
+                      style={{
+                        fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                        fontWeight: 700,
+                        fontSize: 44,
+                        letterSpacing: "-0.02em",
+                        lineHeight: 1,
+                      }}
+                    >
+                      COSMAC
+                    </span>
+                  }
+                >
+                  <TechText
+                    text="COSMAC"
+                    fontFamily="'Space Grotesk', system-ui, sans-serif"
+                    fontWeight={700}
+                    fontSize={44}
+                    letterSpacing={-0.02}
+                    align="center"
+                    color="currentColor"
+                    accentColor="#ff4d00"
+                    reveal="letter"
+                    dashLength={3}
+                    dashGap={2}
+                    strokeWidth={1.2}
+                    specks={12}
+                    labels={false}
+                    intro="none"
+                    clickKick
+                    guides={false}
+                  />
+                </Suspense>
+              ) : (
+                <span
+                  style={{
+                    fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                    fontWeight: 700,
+                    fontSize: 44,
+                    letterSpacing: "-0.02em",
+                    lineHeight: 1,
+                  }}
+                >
+                  COSMAC
+                </span>
+              )}
             </div>
             <div className="footer-social-row" aria-label="COSMAC links">
               <SpecularButton
@@ -992,29 +1074,55 @@ export function App() {
           <div className="footer-made-by">
             <span className="footer-made-by-label">Made by</span>
             <div className="footer-particle-slot">
-              <ParticleText
-                text="Jaivish Chauhan"
-                particleSize={1.5}
-                density={1.8}
-                color="currentColor"
-                highlightColor="#ff4d00"
-                highlightMode="motion"
-                shape="circle"
-                intro="gather"
-                scatter={60}
-                gatherDuration={1200}
-                stagger={280}
-                clickBurst
-                burstStrength={0.75}
-                pointerRepel={24}
-                repelRadius={72}
-                idleDrift={0.45}
-                trigger="mount"
-                fontSize="clamp(1.45rem, 3.8vw, 1.95rem)"
-                fontWeight={800}
-                fontFamily="inherit"
-                glow
-              />
+              {footerVisualsReady && !reduceEffects ? (
+                <Suspense
+                  fallback={
+                    <span
+                      style={{
+                        fontSize: "clamp(1.45rem, 3.8vw, 1.95rem)",
+                        fontWeight: 800,
+                        lineHeight: 1,
+                      }}
+                    >
+                      Jaivish Chauhan
+                    </span>
+                  }
+                >
+                  <ParticleText
+                    text="Jaivish Chauhan"
+                    particleSize={1.5}
+                    density={1.8}
+                    color="currentColor"
+                    highlightColor="#ff4d00"
+                    highlightMode="motion"
+                    shape="circle"
+                    intro="gather"
+                    scatter={60}
+                    gatherDuration={1200}
+                    stagger={280}
+                    clickBurst
+                    burstStrength={0.75}
+                    pointerRepel={24}
+                    repelRadius={72}
+                    idleDrift={0.45}
+                    trigger="mount"
+                    fontSize="clamp(1.45rem, 3.8vw, 1.95rem)"
+                    fontWeight={800}
+                    fontFamily="inherit"
+                    glow
+                  />
+                </Suspense>
+              ) : (
+                <span
+                  style={{
+                    fontSize: "clamp(1.45rem, 3.8vw, 1.95rem)",
+                    fontWeight: 800,
+                    lineHeight: 1,
+                  }}
+                >
+                  Jaivish Chauhan
+                </span>
+              )}
             </div>
             <div className="footer-social-row" aria-label="Author links">
               {AUTHOR_SOCIALS.map((item) => (
@@ -1069,11 +1177,15 @@ function Home({
   config,
   setConfig,
   restoreStoredConfig,
+  shownSections,
+  onRevealSection,
 }: {
   jump: (id: string) => void;
   config: SymbolConfig;
   setConfig: Dispatch<SetStateAction<SymbolConfig>>;
   restoreStoredConfig: boolean;
+  shownSections: Record<string, boolean>;
+  onRevealSection: (id: string) => void;
 }) {
   const effectiveConfig = useMemo(
     () => (config.text.trim() === "" ? { ...config, text: DEFAULT_CONFIG.text } : config),
@@ -1083,12 +1195,14 @@ function Home({
   const [tab, setTab] = useState<ControlTab>("style");
   const [tourStep, setTourStep] = useState<number | null>(null);
   const tourSteps = useMemo(
-    () => buildStudioTour({ config, result: outcome.result }),
-    [config, outcome.result],
+    () => (tourStep !== null ? buildStudioTour({ config, result: outcome.result }) : []),
+    [tourStep, config, outcome.result],
   );
 
   const startTour = () => {
-    setTab(tourSteps[0]?.tab ?? "style");
+    const firstTab = buildStudioTour({ config, result: outcome.result })[0]?.tab ?? "style";
+    setTab(firstTab);
+    onRevealSection("customise");
     setTourStep(0);
     jump("customise");
   };
@@ -1103,27 +1217,33 @@ function Home({
     <>
       <Hero jump={jump} onStartTour={startTour} config={config} outcome={outcome} />
       <div className="section-anchor" data-section="customise">
-        <Customise
-          config={config}
-          setConfig={setConfig}
-          result={outcome.result}
-          error={outcome.error}
-          fallback={outcome.fallback}
-          tab={tab}
-          onTabChange={setTab}
-          restoreStoredConfig={restoreStoredConfig}
-        />
+        <LazySection id="customise" shown={Boolean(shownSections.customise)} onNear={onRevealSection}>
+          <Customise
+            config={config}
+            setConfig={setConfig}
+            result={outcome.result}
+            error={outcome.error}
+            fallback={outcome.fallback}
+            tab={tab}
+            onTabChange={setTab}
+            restoreStoredConfig={restoreStoredConfig}
+          />
+        </LazySection>
       </div>
       <div className="section-anchor" data-section="decoder">
-        <Decoder />
+        <LazySection id="decoder" shown={Boolean(shownSections.decoder)} onNear={onRevealSection}>
+          <Decoder />
+        </LazySection>
       </div>
       {tourStep !== null && (
-        <StudioTour
-          steps={tourSteps}
-          stepIndex={tourStep}
-          onStepChange={changeTourStep}
-          onClose={() => setTourStep(null)}
-        />
+        <Suspense fallback={null}>
+          <StudioTour
+            steps={tourSteps}
+            stepIndex={tourStep}
+            onStepChange={changeTourStep}
+            onClose={() => setTourStep(null)}
+          />
+        </Suspense>
       )}
     </>
   );

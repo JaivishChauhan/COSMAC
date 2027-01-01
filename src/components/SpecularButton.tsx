@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
+import { isTouchPrimaryDevice, shouldReduceEffects } from '@/utils/devicePerf';
 
 import './SpecularButton.css';
 
@@ -238,6 +239,27 @@ const SpecularButton = ({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wakeRef = useRef<(() => void) | null>(null);
+  const [disableGl] = useState(() => shouldReduceEffects() || isTouchPrimaryDevice());
+  const [enteredView, setEnteredView] = useState(false);
+
+  useEffect(() => {
+    if (disableGl || enteredView) return undefined;
+    const button = buttonRef.current;
+    if (!button || typeof IntersectionObserver === 'undefined') {
+      setEnteredView(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        setEnteredView(true);
+      },
+      { rootMargin: '200px 0px' }
+    );
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, [disableGl, enteredView]);
   const settings: Settings = {
     radius: Math.max(0, radius),
     lineColor: String(lineColor),
@@ -258,6 +280,7 @@ const SpecularButton = ({
   settingsRef.current = settings;
 
   useEffect(() => {
+    if (disableGl || !enteredView) return undefined;
     const button = buttonRef.current;
     const canvas = canvasRef.current;
     const gl = canvas?.getContext('webgl2', {
@@ -466,7 +489,7 @@ const SpecularButton = ({
       gl.deleteProgram(program);
       if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, []);
+  }, [disableGl, enteredView]);
 
   useEffect(() => {
     wakeRef.current?.();
@@ -491,7 +514,9 @@ const SpecularButton = ({
       }
       {...rest}
     >
-      <canvas ref={canvasRef} className="specular-button__light" aria-hidden="true" />
+      {!disableGl && (
+        <canvas ref={canvasRef} className="specular-button__light" aria-hidden="true" />
+      )}
       <span className="specular-button__label">{children}</span>
     </button>
   );
