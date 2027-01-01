@@ -11,11 +11,13 @@ export function LazySection({
   id,
   shown,
   onNear,
+  minHeight,
   children,
 }: {
   id: string;
   shown: boolean;
   onNear: (id: string) => void;
+  minHeight?: string | number;
   children: ReactNode;
 }) {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
@@ -39,15 +41,18 @@ export function LazySection({
         observer.disconnect();
         nearRef.current(id);
       },
-      { rootMargin: "800px 0px" },
+      { rootMargin: "250px 0px" },
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
   }, [id, shown]);
 
-  if (!shown) return <div ref={sentinelRef} aria-hidden="true" />;
+  const placeholderStyle = minHeight !== undefined ? { minHeight } : undefined;
+  if (!shown) return <div ref={sentinelRef} style={placeholderStyle} aria-hidden="true" />;
   return (
-    <Suspense fallback={<div className="lazy-fallback" aria-hidden="true" />}>
+    <Suspense
+      fallback={<div className="lazy-fallback" style={placeholderStyle} aria-hidden="true" />}
+    >
       <ContentReady />
       {children}
     </Suspense>

@@ -447,6 +447,7 @@ export function Decoder() {
               type="file"
               accept="image/*,application/pdf,.jxl,.pdf"
               className="visually-hidden"
+              aria-label="Upload COSMAC symbol image or PDF"
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 if (file) void handleFile(file);

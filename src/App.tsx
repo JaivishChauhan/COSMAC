@@ -1217,7 +1217,12 @@ function Home({
     <>
       <Hero jump={jump} onStartTour={startTour} config={config} outcome={outcome} />
       <div className="section-anchor" data-section="customise">
-        <LazySection id="customise" shown={Boolean(shownSections.customise)} onNear={onRevealSection}>
+        <LazySection
+          id="customise"
+          shown={Boolean(shownSections.customise)}
+          onNear={onRevealSection}
+          minHeight="100vh"
+        >
           <Customise
             config={config}
             setConfig={setConfig}
@@ -1231,7 +1236,12 @@ function Home({
         </LazySection>
       </div>
       <div className="section-anchor" data-section="decoder">
-        <LazySection id="decoder" shown={Boolean(shownSections.decoder)} onNear={onRevealSection}>
+        <LazySection
+          id="decoder"
+          shown={Boolean(shownSections.decoder)}
+          onNear={onRevealSection}
+          minHeight="620px"
+        >
           <Decoder />
         </LazySection>
       </div>
